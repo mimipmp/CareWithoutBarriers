@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Care Without Barriers 2050 — Group 5 Interactive Feature Slide</title>
+<style>
+:root{
+ --ink:#143c48;--deep:#103f4a;--deep2:#092e3b;--teal:#149b9a;--mint:#d5f3ed;--pale:#f3f8f8;--muted:#657c83;--line:#dbe7e7;--white:#fff;
+ --orange:#c66d25;--amber:#fff2df;--red:#b35443;--green:#287e70;--shadow:0 28px 90px rgba(20,60,72,.14)
+}
+*{box-sizing:border-box}
+html{background:#e8f0f1;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;font-family:Inter,"Aptos","Segoe UI",Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 13% 8%,#deeeee 0,transparent 30%),radial-gradient(circle at 100% 88%,#d2ebea 0,transparent 34%),#eff5f5;padding:24px}
+button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #ffcc74;outline-offset:3px}
+.app{max-width:1480px;min-height:790px;margin:auto;display:grid;grid-template-columns:272px minmax(0,1fr);border:1px solid rgba(21,80,87,.08);border-radius:26px;overflow:hidden;box-shadow:var(--shadow);background:var(--white)}
+.sidebar{background:linear-gradient(160deg,#0e4953,#103c4a 65%,#0a3441);color:#fff;padding:32px 22px 24px;display:flex;flex-direction:column;position:relative;isolation:isolate}
+.sidebar:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.34;background:radial-gradient(circle at 100% 2%,#2aa5a7,transparent 43%),linear-gradient(135deg,transparent 78%,rgba(124,223,202,.3) 78%,transparent 79%)}
+.brand{display:flex;align-items:center;gap:11px;margin-bottom:40px}
+.brandmark{width:44px;height:44px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.16);border-radius:14px;display:grid;place-items:center}
+.kicker{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;font-weight:800;color:#a5ddd7}
+.brand .name{font-size:15px;font-weight:800;letter-spacing:-.3px;margin-top:3px}
+.project-title{font-size:32px;letter-spacing:-1.4px;line-height:1.05;margin:0 0 13px;font-weight:840}
+.project-title span{color:#6de0cd}
+.tagline{color:#d0e3e4;font-size:13px;line-height:1.62;margin:0 0 35px}
+.nav-heading{color:#90bcc0;font-weight:750;font-size:10px;letter-spacing:1.6px;text-transform:uppercase;padding:0 13px;margin-bottom:10px}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav-btn{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:1px solid transparent;border-radius:12px;background:transparent;color:#d8e8e9;text-align:left;font-size:13px;font-weight:680;transition:background .15s,color .15s}
+.nav-btn:hover{background:rgba(255,255,255,.09)}
+.nav-btn.active{background:#d6f2eb;color:#104750;box-shadow:0 5px 15px rgba(0,0,0,.08)}
+.nav-btn .icon{width:18px;height:18px;flex-shrink:0}
+.nav-btn .index{margin-left:auto;font-size:10px;opacity:.58;font-weight:850}
+.sidebar-bottom{margin-top:auto;padding-top:24px}
+.note{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:16px;border-radius:14px}
+.note strong{display:block;font-size:12px;letter-spacing:.2px;margin:7px 0}
+.note p{color:#b6d6d8;font-size:11px;line-height:1.6;margin:0}
+.shortcut{margin:18px 3px 0;font-size:10px;color:#93bac1}
+.main{min-width:0;background:#fafdfc;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:25px 36px;border-bottom:1px solid var(--line);background:#fff}
+.eyebrow{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:780;letter-spacing:1.2px;text-transform:uppercase;font-size:10px}
+.online{width:7px;height:7px;background:#43ae9d;border-radius:50%;box-shadow:0 0 0 4px #dbf5ed}
+.top-actions{display:flex;gap:9px;align-items:center}
+.small-btn{border:1px solid #d6e2e3;background:#fff;color:#4b6870;padding:9px 12px;border-radius:10px;font-size:12px;font-weight:760;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.small-btn:hover{background:#eaf5f3;color:#194d55}
+.small-btn .icon{width:15px;height:15px}
+.panel{padding:28px 36px 20px;flex:1;min-width:0}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin:0 0 25px}
+.section-label{color:#0b8988;font-weight:850;text-transform:uppercase;letter-spacing:1.3px;font-size:11px;margin-bottom:8px}
+h1{margin:0;font-size:clamp(29px,3vw,42px);letter-spacing:-1.7px;line-height:1.08;font-weight:850;color:#143d49}
+.subtitle{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.53;max-width:680px}
+.status-pill{font-size:11px;display:flex;gap:7px;align-items:center;padding:9px 12px;background:#e5f6ef;color:#2a7767;border:1px solid #caecdd;border-radius:100px;font-weight:790;white-space:nowrap}
+.status-pill.warn{background:#fff2df;color:#9b5c1e;border-color:#ffe2ba}
+.grid{display:grid;gap:16px}.metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 17px}
+.metric{display:flex;align-items:center;gap:16px;background:#fff;padding:20px 21px;border:1px solid var(--line);border-radius:17px;box-shadow:0 4px 15px rgba(26,62,73,.025)}
+.metric-icon{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;background:#e8f5f3;color:#228b87;flex-shrink:0}
+.metric-icon.warn{background:#fff1e2;color:#ad672c}
+.metric-icon .icon{width:22px;height:22px}
+.metric-value{font-size:25px;line-height:1;font-weight:850;letter-spacing:-1px}
+.metric-label{color:var(--muted);font-size:11px;margin-top:6px;font-weight:650}
+.content-2col{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+.card{border:1px solid var(--line);border-radius:18px;background:#fff;padding:22px 22px 20px;min-width:0;box-shadow:0 5px 21px rgba(24,65,67,.025)}
+.card.soft{background:#f4faf8}
+.card.warning{border-color:#f2d9b8;background:#fff9f0}
+.card h2{margin:0;font-size:17px;font-weight:830;letter-spacing:-.35px}
+.card p{font-size:13px;line-height:1.6;color:#526e76;margin:10px 0}
+.card-top{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:10px}
+.mini-tag{background:#e4f5f0;color:#318478;padding:6px 9px;border-radius:100px;font-size:10px;font-weight:850}
+.mini-tag.amber{background:#f9e2c6;color:#a86628}
+.agenda-item{display:flex;gap:14px;padding:15px 0;border-bottom:1px solid #edf1f1;align-items:center}
+.agenda-item:last-child{border:0}
+.time{font-size:12px;font-weight:850;color:#0c8f91;width:60px;flex-shrink:0;white-space:nowrap}
+.person{font-size:13px;font-weight:770}.description{font-size:12px;color:var(--muted);margin-top:4px}
+.row{display:flex;align-items:center;gap:10px}.row-between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gap10{gap:10px}.barrier{font-size:12px;padding:8px 0;display:flex;gap:9px;align-items:flex-start;color:#69553b;line-height:1.45}
+.barrier .icon{color:#bd7530;width:16px;height:16px;flex-shrink:0}
+.primary-btn,.secondary-btn,.outline-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;padding:11px 15px;font-size:12px;font-weight:790;transition:transform .15s,background .15s;text-decoration:none}
+.primary-btn{border:1px solid #158984;background:#0b8b88;color:#fff}
+.primary-btn:hover{background:#0b7674;transform:translateY(-1px)}
+.secondary-btn{border:1px solid #b9dbd8;background:#e8f6f2;color:#1d716d}
+.secondary-btn:hover{background:#d4f0e7}
+.outline-btn{border:1px solid #d3e1e0;background:#fff;color:#37626b}
+.outline-btn:hover{background:#eef8f6}
+.btn-icon{width:16px;height:16px}
+.full{width:100%}.mt14{margin-top:14px}.mt20{margin-top:20px}
+.family-strip{margin-top:17px;border:1px solid var(--line);border-radius:16px;background:white;padding:15px 18px}
+.family-strip .heading{font-size:11px;color:#5c7880;font-weight:780;margin-bottom:11px}
+.profiles{display:flex;flex-wrap:wrap;gap:9px}.profile{padding:8px 11px 8px 8px;border-radius:10px;background:#f2f8f7;display:flex;align-items:center;gap:7px;font-size:11px;color:#3d6970;font-weight:750;border:1px solid #e7efee}
+.avatar{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:#ceeae4;font-size:11px;color:#276a67;font-weight:850}
+.scenario-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.scenario-item{border-radius:12px;background:#f5f9f8;border:1px solid #e5efee;padding:15px}
+.scenario-item .st{font-size:12px;color:#0c8484;font-weight:850;margin-bottom:7px}.scenario-item .sd{font-size:12px;color:#3e626a;font-weight:680;line-height:1.45}
+.step-card{border:1px solid var(--line);border-radius:14px;padding:15px 16px;margin-top:11px;background:white}
+.step-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;font-weight:800}
+.step-heading .icon{width:18px;height:18px}
+.step-card p{font-size:12px;color:#617c82;line-height:1.5;margin:7px 0 12px}
+.feedback{border-radius:11px;background:#e6f5ef;border:1px solid #bfebd9;padding:12px;font-size:12px;color:#316a61;line-height:1.55}
+.feedback.wait{background:#fff4e7;border-color:#f4dfc8;color:#88613e}
+.feedback.dark{background:#f1f7f6;border-color:#d8e9e5;color:#4c6870}
+.flag{font-size:10px;font-weight:800;border-radius:100px;padding:5px 8px;background:#e6f1f0;color:#4f7e7d;white-space:nowrap}
+.flag.yellow{background:#fff0d8;color:#91621d}.flag.green{background:#d9f5e9;color:#2c7d64}
+.option-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.option{border:1px solid #d8e7e5;border-radius:15px;padding:18px 16px;background:#fff;text-align:left;min-height:185px;display:flex;flex-direction:column;gap:8px;transition:border .16s,box-shadow .16s,transform .16s;color:var(--ink)}
+.option:hover{border-color:#88c9be;transform:translateY(-2px)}.option.selected{border:2px solid #25a49d;background:#f1fbf8;box-shadow:0 8px 23px #0e8d8b13;padding:17px 15px}
+.option-icon{width:46px;height:46px;border-radius:13px;background:#e8f6f2;display:grid;place-items:center;color:#208b88}.option h3{margin:3px 0 0;font-size:14px}.option p{font-size:12px;line-height:1.48;color:#637d82;margin:0}.option .icon{width:22px;height:22px}
+.care-list{display:grid;gap:11px}.care-person{display:flex;align-items:center;justify-content:space-between;border:1px solid #e0ebea;padding:13px 16px;border-radius:13px;background:#fff}.care-person .secondary{font-size:11px;color:#6c8388;margin-top:4px}
+.wellbeing-banner{display:flex;gap:15px;align-items:center;border-radius:15px;background:linear-gradient(100deg,#e8f8f2,#eef9f9);border:1px solid #d2eae4;padding:19px 22px;margin-bottom:15px}
+.wellbeing-banner .icon{width:32px;height:32px;color:#258b80;flex-shrink:0}
+.progress-track{height:14px;border-radius:100px;background:#e6eded;overflow:hidden;margin:12px 0 8px}.progress-fill{height:100%;background:linear-gradient(90deg,#1b9993,#85d6c5);border-radius:100px;width:75%}
+.triple{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.big-number{font-weight:880;letter-spacing:-1.5px;font-size:34px;line-height:1.05;color:#19515a}.tiny-label{font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px}
+.addon-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:15px}
+.addon{background:#fff;color:#416b70;border:1px dashed #c5dbda;border-radius:12px;padding:12px;font-size:11px;display:flex;align-items:center;gap:9px;text-align:left;font-weight:740}
+.addon:hover{background:#edf8f5}.addon .icon{width:17px;height:17px;color:#26a29a}
+.footer{border-top:1px solid #dce9e7;margin:0 36px;padding:16px 0 19px;display:flex;justify-content:space-between;gap:12px;color:#82979a;font-size:10px;align-items:center}
+.footer strong{color:#456971}.legend{display:flex;align-items:center;gap:7px}
+.toast{position:fixed;bottom:20px;right:20px;max-width:360px;padding:13px 17px;background:#164b56;color:#fff;font-size:12px;font-weight:650;border-radius:12px;box-shadow:0 15px 35px #0c394640;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .22s,transform .22s;z-index:10;line-height:1.45}.toast.show{opacity:1;transform:translateY(0)}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.screenreader{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:1100px){body{padding:10px}.app{grid-template-columns:230px minmax(0,1fr)}.sidebar{padding:25px 14px}.panel{padding:23px}.topbar{padding:20px 23px}.footer{margin:0 23px}.metric{padding:14px}.metric-icon{display:none}.project-title{font-size:27px}.content-2col{grid-template-columns:1fr}.page-header{margin-bottom:20px}}
+@media(max-width:760px){body{padding:0}.app{border-radius:0;display:flex;flex-direction:column;min-height:100vh}.sidebar{padding:16px}.brand{margin:0}.project-title,.tagline,.nav-heading,.sidebar-bottom{display:none}.nav{flex-direction:row;overflow-x:auto;margin-top:14px;padding-bottom:4px}.nav-btn{white-space:nowrap;width:auto;padding:10px;min-width:max-content}.nav-btn .index{display:none}.topbar{padding:14px 17px}.eyebrow{font-size:9px}.top-actions{gap:5px}.small-btn{padding:7px 8px;font-size:10px}.small-btn span{display:none}.panel{padding:22px 16px}.page-header{flex-direction:column;gap:12px}.metrics{gap:8px}.metric{padding:12px;border-radius:11px}.metric-value{font-size:21px}.metric-label{font-size:10px}.card{padding:17px}.option-grid{grid-template-columns:1fr}.option{min-height:125px}.scenario-grid{grid-template-columns:1fr}.footer{margin:0 16px;font-size:9px}.addon-row{grid-template-columns:1fr}.triple{grid-template-columns:1fr}.shortcut{display:none}}
+@media(max-width:430px){.metrics{grid-template-columns:1fr}.metric{display:flex}.metric-icon{display:grid}.top-actions .small-btn:first-child{display:none}}
+@media print{body{padding:0;background:#fff}.app{box-shadow:none;border:0;border-radius:0}.sidebar{display:none}.topbar .top-actions{display:none}.panel{padding:18px}.footer{display:none}button{display:none!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 8.5c0 4.6-8.8 10.6-8.8 10.6S3.2 13.1 3.2 8.5a5 5 0 0 1 8.8-3.1 5 5 0 0 1 8.8 3.1Z"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3V10Z"/><path d="M9 20v-7h6v7"/></symbol>
+ <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></symbol>
+ <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h5"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2H3Z"/><path d="M17 11a3 3 0 0 0 0-6M17 14a5 5 0 0 1 4 5v1h-4"/></symbol>
+ <symbol id="i-care" viewBox="0 0 24 24"><path d="m12 21-8.4-8.2a5 5 0 0 1 7-7l1.4 1.4 1.4-1.4a5 5 0 0 1 7 7L12 21Z"/><path d="M8 12h2l1-2 2 5 1-3h2"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3 9 8 11 5-2 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5M12 18h.01"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 6M3 4v7h7"/></symbol>
+ <symbol id="i-full" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+ <symbol id="i-hospital" viewBox="0 0 24 24"><path d="M5 21V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v15M3 21h18M10 21v-5h4v5M12 7v5m-2.5-2.5h5"/></symbol>
+ <symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-4v12l-6-4"/></symbol>
+ <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M9 13h6M9 17h6"/></symbol>
+ <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1L12 2Z"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/><path d="M14 2v6h5M8 13h7M8 17h7"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V11m6 9V5m5 15v-8m5 8V3M2 21h20"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 18h4"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+ <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM11 13l11-11"/></symbol>
+ <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 6-10 6L2 8l10-6ZM2 12l10 6 10-6M2 16l10 6 10-6"/></symbol>
+</svg>
+<div class="app" id="app">
+ <aside class="sidebar">
+  <div class="brand"><div class="brandmark"><svg class="icon" style="width:26px;height:26px"><use href="#i-heart"/></svg></div><div><div class="kicker">GATI 11 · GROUP 5</div><div class="name">Future Home Hospital</div></div></div>
+  <h2 class="project-title">Care Without<br><span>Barriers</span> 2050</h2>
+  <p class="tagline">One family. Many health needs.<br>One coordinated care system.</p>
+  <div class="nav-heading">Explore website features</div>
+  <nav class="nav" id="navigation" aria-label="Website features">
+   <button type="button" class="nav-btn active" data-view="dashboard" aria-current="page"><svg class="icon"><use href="#i-dashboard"/></svg>Family Dashboard<span class="index">01</span></button>
+   <button type="button" class="nav-btn" data-view="calendar"><svg class="icon"><use href="#i-calendar"/></svg>Smart Calendar<span class="index">02</span></button>
+   <button type="button" class="nav-btn" data-view="circle"><svg class="icon"><use href="#i-users"/></svg>Care Circle<span class="index">03</span></button>
+   <button type="button" class="nav-btn" data-view="options"><svg class="icon"><use href="#i-home"/></svg>Care Options<span class="index">04</span></button>
+   <button type="button" class="nav-btn" data-view="wellbeing"><svg class="icon"><use href="#i-heart"/></svg>MM's Wellbeing<span class="index">05</span></button>
+  </nav>
+  <div class="sidebar-bottom">
+   <div class="note"><svg class="icon" style="width:21px;height:21px;color:#75ddc9"><use href="#i-layers"/></svg><strong>Interactive concept demo</strong><p>Explore five proposed website features. Click through a care conflict and try the simulated handoff.</p></div>
+   <div class="shortcut">Keyboard: 1–5 switch features · F fullscreen</div>
+  </div>
+ </aside>
+ <main class="main">
+  <div class="topbar"><div class="eyebrow"><span class="online"></span> MM'S FAMILY · 2050 DEMO WORKSPACE</div><div class="top-actions"><button class="small-btn" type="button" data-action="reset"><svg class="icon"><use href="#i-reset"/></svg><span>Reset demo</span></button><button class="small-btn" type="button" data-action="fullscreen"><svg class="icon"><use href="#i-full"/></svg><span>Present fullscreen</span></button></div></div>
+  <div class="panel" id="page-content" aria-live="polite"></div>
+  <div class="footer"><span><strong>CARE WITHOUT BARRIERS 2050</strong> · Family-centered home healthcare coordination</span><div class="legend"><svg class="icon" style="width:13px;height:13px"><use href="#i-shield"/></svg> Fictional scenarios · No actual healthcare connections</div></div>
+ </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(()=>{
+'use strict';
+const state={view:'dashboard',showSolver:false,caregiver:'none',provider:'none',rest:false,selectedCare:'tele',addon:null};
+const titles={dashboard:['Family Health Dashboard','One place to see who needs care, when, and who can help.'],calendar:['Smart Care Calendar','Detect schedule conflicts and identify uncovered care responsibilities.'],circle:['Care Circle','Share caregiving tasks rather than relying on MM alone.'],options:['Care Options Planner','Coordinate how and where provider-approved care can be delivered.'],wellbeing:["Caregiver Wellbeing","Caring for the family includes protecting the caregiver's own health."]};
+const ico=(n,extra='')=>`<svg class="icon ${extra}" aria-hidden="true"><use href="#i-${n}"></use></svg>`;
+const tag=(t,cls='')=>`<span class="flag ${cls}">${t}</span>`;
+const ready=()=>state.caregiver==='accepted'&&state.provider==='confirmed';
+function header(label,title,desc,right='') {return `<div class="page-header"><div><div class="section-label">${label}</div><h1>${title}</h1><p class="subtitle">${desc}</p></div>${right}</div>`;}
+function metric(icon,value,label,warn=false){return `<div class="metric"><div class="metric-icon ${warn?'warn':''}">${ico(icon)}</div><div><div class="metric-value">${value}</div><div class="metric-label">${label}</div></div></div>`;}
+function dashboard(){return `${header('01 / Family Overview','Good morning, MM!','Here is a clear picture of your family’s healthcare commitments for this demo Tuesday.',`<span class="status-pill ${ready()?'':'warn'}">${ico(ready()?'check':'alert')} ${ready()?'Care plan coordinated':'Care conflict needs attention'}</span>`)}
+<div class="grid metrics">${metric('calendar','3','Care activities today')}${metric('alert',ready()?'0':'1',ready()?'Coverage issues resolved':'Scheduling conflict',!ready())}${metric('users','5','Household profiles')}</div>
+<div class="grid content-2col">
+ <section class="card"><div class="card-top"><h2>Today's care agenda</h2><span class="mini-tag">Example family schedule</span></div>
+  <div class="agenda-item"><div class="time">09:00</div><div><div class="person">MM · Work meeting</div><div class="description">Unavailable until 11:00</div></div></div>
+  <div class="agenda-item"><div class="time">10:00</div><div><div class="person">Grandma · Routine follow-up</div><div class="description">${state.provider==='confirmed'?'Provider confirmed 14:00 remote follow-up':'In-person clinic appointment; assistance needed'}</div></div></div>
+  <div class="agenda-item"><div class="time">10:00</div><div><div class="person">Grandpa · Home supervision</div><div class="description">${state.caregiver==='accepted'?'Backup caregiver coverage confirmed':'Requires an available caregiver'}</div></div></div>
+ </section>
+ <section class="card warning"><div class="card-top"><h2>${ready()?'Coordination completed':'Attention needed'}</h2><span class="mini-tag amber">Care Conflict Solver</span></div>
+ <div class="barrier">${ico(ready()?'check':'alert')} ${ready()?'A backup caregiver accepted the home-care task. The provider also confirmed Grandma’s later appointment.':'MM cannot handle two simultaneous care responsibilities during her work meeting.'}</div>
+ <div class="barrier">${ico('info')} This website suggests organizational actions; it does not change medical appointments without confirmation.</div>
+ <button class="primary-btn full mt14" data-view="calendar">${ready()?'Review coordinated plan':'Explore conflict options'} ${ico('arrow','btn-icon')}</button></section>
+</div>
+<div class="family-strip"><div class="heading">HOUSEHOLD PROFILES</div><div class="profiles"><div class="profile"><span class="avatar">M</span>MM, 45 · Caregiver</div><div class="profile"><span class="avatar">G</span>Grandma, 75 · Hypertension/diabetes</div><div class="profile"><span class="avatar">G</span>Grandpa, 75 · Ongoing care</div><div class="profile"><span class="avatar">H</span>Husband, 45 · Working</div><div class="profile"><span class="avatar">S</span>Son, 15 · School</div></div></div>`;}
+function calendar(){return `${header('02 / Time + Care Coordination', 'Smart Care Calendar','Not just overlapping appointments: the system considers caregiver availability and home-care coverage.',`<span class="status-pill ${ready()?'':'warn'}">${ico(ready()?'check':'alert')} ${ready()?'Resolved in demo':'1 scheduling conflict'}</span>`)}
+<div class="grid content-2col">
+ <section class="card"><div class="card-top"><h2>10:00 AM care conflict</h2>${tag(ready()?'Resolved':'Action needed',ready()?'green':'yellow')}</div>
+ <div class="grid scenario-grid"><div class="scenario-item"><div class="st">09:00–11:00</div><div class="sd">MM · Work meeting</div></div><div class="scenario-item"><div class="st">10:00</div><div class="sd">Grandma · Clinic visit</div></div><div class="scenario-item"><div class="st">10:00</div><div class="sd">Grandpa · Supervision at home</div></div><div class="scenario-item"><div class="st">09:00–12:00</div><div class="sd">Husband · Not available</div></div></div>
+ <p><strong>The problem:</strong> MM cannot accompany Grandma and simultaneously arrange care for Grandpa while meeting her work commitment.</p>
+ ${!state.showSolver?`<button class="primary-btn full mt14" data-action="solver">${ico('spark','btn-icon')} Explore coordination options</button>`:`<div class="feedback ${ready()?'':'wait'}">${ico(ready()?'check':'alert','btn-icon')} ${ready()?'Both coordination steps are confirmed. The current demo conflict is resolved.':'Suggested actions are shown on the right. Confirmation is needed from real participants.'}</div>`}
+ </section>
+ <section class="card"><div class="card-top"><h2>${state.showSolver?'Coordination suggestions':'How the solver works'}</h2><span class="mini-tag">Rule-based demo</span></div>
+ ${!state.showSolver?`<p>The solver compares time, location, caregiver availability and required care coverage—then offers actions MM can review.</p><div class="feedback dark">${ico('info','btn-icon')} No medical diagnosis, automatic booking or real provider integration.</div>`:
+ `<div class="step-card"><div class="step-heading"><span>01 · Backup support for Grandpa</span>${tag(state.caregiver==='accepted'?'Accepted':state.caregiver==='requested'?'Awaiting reply':'Unassigned',state.caregiver==='accepted'?'green':'yellow')}</div><p>Ask a trusted backup caregiver to cover Grandpa's supervision during the conflict.</p>${state.caregiver==='none'?`<button class="secondary-btn" data-action="request-caregiver">${ico('send','btn-icon')} Send demo request</button>`:state.caregiver==='requested'?`<button class="primary-btn" data-action="accept-caregiver">${ico('check','btn-icon')} Simulate caregiver acceptance</button>`:`<div class="feedback">${ico('check','btn-icon')} Backup caregiver accepted the requested task.</div>`}</div>
+ <div class="step-card"><div class="step-heading"><span>02 · Grandma's follow-up</span>${tag(state.provider==='confirmed'?'Confirmed':state.provider==='requested'?'Awaiting provider':'Original appointment',state.provider==='confirmed'?'green':'yellow')}</div><p>Ask the clinic whether a later remote follow-up is clinically appropriate. The provider makes the decision.</p>${state.provider==='none'?`<button class="secondary-btn" data-action="request-provider">${ico('send','btn-icon')} Request provider review</button>`:state.provider==='requested'?`<button class="primary-btn" data-action="confirm-provider">${ico('check','btn-icon')} Simulate provider confirmation</button>`:`<div class="feedback">${ico('check','btn-icon')} Provider approved a 14:00 remote follow-up (demo).</div>`}</div>`}
+ </section>
+</div>`;}
+function circle(){return `${header('03 / Shared Responsibility','Care Circle','Give each care task an owner, a clear time and an acceptance status.')}
+<div class="grid content-2col"><section class="card"><div class="card-top"><h2>Grandpa's home supervision</h2>${tag(state.caregiver==='accepted'?'Coverage confirmed':state.caregiver==='requested'?'Request pending':'Unassigned',state.caregiver==='accepted'?'green':'yellow')}</div>
+ <p style="margin-top:2px">Tuesday · 09:30–11:30<br>Care need: adult supervision and support at home</p>
+ <div class="care-list"><div class="care-person"><div><strong>MM</strong><div class="secondary">Primary coordinator · at work during this period</div></div>${tag('Busy')}</div><div class="care-person"><div><strong>Husband</strong><div class="secondary">Care Circle member · at work during this period</div></div>${tag('Unavailable')}</div><div class="care-person"><div><strong>Backup caregiver (example)</strong><div class="secondary">Potential support person · status tracked here</div></div>${tag(state.caregiver==='accepted'?'Accepted':state.caregiver==='requested'?'Requested':'Not requested',state.caregiver==='accepted'?'green':'yellow')}</div></div>
+ <div class="mt20">${state.caregiver==='none'?`<button class="primary-btn full" data-action="request-caregiver">${ico('send','btn-icon')} Request backup caregiver</button>`:state.caregiver==='requested'?`<button class="primary-btn full" data-action="accept-caregiver">${ico('check','btn-icon')} Simulate caregiver acceptance</button>`:`<div class="feedback">${ico('check','btn-icon')} Caregiver accepted this task. MM can view the updated responsibility.</div>`}</div></section>
+ <section class="card soft"><div class="card-top"><h2>What makes it useful?</h2>${ico('users')}</div><p>A calendar can show a task. A <strong>care network</strong> can show who is responsible—and whether they have confirmed.</p>
+ <div class="barrier">${ico('check')} Request help from an agreed family or professional care contact.</div><div class="barrier">${ico('check')} Make pending and uncovered tasks visible.</div><div class="barrier">${ico('check')} Avoid treating a sent request as guaranteed coverage.</div>
+ <div class="feedback dark mt20"><strong>Real-world safeguard:</strong> No contact is automatically assigned or notified in this prototype. This is a simulated request/acceptance workflow.</div></section></div>`;}
+function options(){const types=[['tele','video','Teleconsultation','Remote follow-up when a qualified provider approves it.'],['home','home','Home nursing','Organize suitable professional care visits at home.'],['hospital','hospital','Hospital visit','Coordinate transport, accompaniment and appointment timing.']];const detail={tele:'Example: Grandma’s clinician approves a routine video follow-up, allowing the family to reduce travel without replacing needed in-person care.',home:'Example: Grandpa’s scheduled home-care visit is coordinated with the family calendar and an available caregiver.',hospital:'Example: When an in-person consultation is needed, MM can plan the required caregiver, travel time and handoff.'};return `${header('04 / Access to Appropriate Care','Care Options Planner','Home, online and in-person care all remain part of one connected family plan.')}
+<div class="card"><div class="card-top"><h2>Compare possible care arrangements</h2><span class="mini-tag">Click to explore</span></div><div class="option-grid">${types.map(([id,icon,title,sub])=>`<button type="button" class="option ${state.selectedCare===id?'selected':''}" data-care="${id}" aria-pressed="${state.selectedCare===id}"><span class="option-icon">${ico(icon)}</span><h3>${title}</h3><p>${sub}</p><span style="margin-top:auto;color:#168e87;font-size:11px;font-weight:800">${state.selectedCare===id?'Selected example':'View example'} →</span></button>`).join('')}</div>
+<div class="feedback dark mt20">${ico('info','btn-icon')} ${detail[state.selectedCare]}</div></div>
+<div class="family-strip" style="margin-top:15px"><div class="heading">IMPORTANT IMPLEMENTATION BOUNDARY</div><p style="font-size:12px;line-height:1.6;color:#5a7379;margin:0">The website organizes care logistics and provider-approved options. It does not diagnose, replace clinicians, determine medical urgency, or change appointments automatically.</p></div>`;}
+function wellbeing(){return `${header('05 / Care for the Caregiver',"MM's Wellbeing",'Care is sustainable only when the person coordinating it also has time and support.')}
+<div class="wellbeing-banner">${ico('heart')}<div><strong>Care for the caregiver, not only the patient.</strong><div class="description" style="margin-top:5px">Include caregiver time, workload and breaks as real scheduling constraints—not afterthoughts.</div></div></div>
+<div class="grid content-2col"><section class="card"><div class="card-top"><h2>Daily care workload</h2>${tag('Illustrative data')}</div><div class="grid triple"><div class="scenario-item"><div class="big-number">6 hrs</div><div class="tiny-label">Assigned family-care responsibilities</div></div><div class="scenario-item"><div class="big-number">${state.rest?'30 min':'0 min'}</div><div class="tiny-label">Personal time intentionally protected</div></div></div><div style="font-size:12px;color:#638087;font-weight:750;margin-top:20px">Example day: high caregiving load</div><div class="progress-track"><div class="progress-fill"></div></div><div class="tiny-label">This illustration is a schedule-based workload indicator, not a psychological or medical assessment.</div></section>
+<section class="card"><div class="card-top"><h2>Make room for MM</h2>${ico('sun')}</div><p>${state.rest?'A 30-minute personal break has been placed in the demo schedule, subject to confirmed care coverage.':'MM has no personal time reserved today. The system can suggest a short break once the household’s essential care tasks are covered.'}</p>
+ ${state.rest?`<div class="feedback">${ico('check','btn-icon')} Rest block reserved: 16:00–16:30 (demo)</div><button class="outline-btn full mt14" data-action="rest">Remove demo break</button>`:`<button class="primary-btn full mt20" data-action="rest">${ico('calendar','btn-icon')} Reserve 30 minutes</button>`}
+ <div class="barrier" style="margin-top:14px">${ico('info')} The final system should never imply that taking a break replaces actual caregiver coverage.</div></section></div>`;}
+function addons(){const list=[['checkin','clipboard','Daily Health Check-in','A very simple daily status and concern form for family members, potentially reviewed by a clinician with permission.'],['passport','file','Family Health Passport','A permission-based summary of contacts, medication lists and approved care instructions.'],['summary','chart','Weekly Care Summary','Overview of completed and pending tasks, delegation and protected personal time.']];return `<div class="family-strip" style="margin-top:18px"><div class="heading">POSSIBLE FUTURE ADD-ONS · NOT REQUIRED FOR THE FIRST MVP</div><div class="addon-row">${list.map(([id,ic,title])=>`<button class="addon" data-addon="${id}" aria-expanded="${state.addon===id}">${ico(ic)}${title}</button>`).join('')}</div>${state.addon?`<div class="feedback dark mt14">${list.find(x=>x[0]===state.addon)[3]}</div>`:''}</div>`;}
+function render(){const view=state.view;const pages={dashboard,calendar,circle,options,wellbeing};document.getElementById('page-content').innerHTML=pages[view]()+addons();document.querySelectorAll('.nav-btn').forEach(b=>{const selected=b.dataset.view===view;b.classList.toggle('active',selected);selected?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});}
+let toastTimer=null;
+function notify(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
+function route(view){if(!titles[view])return;state.view=view;render();document.getElementById('page-content').scrollIntoView({block:'start',behavior:'smooth'});}
+function action(name){switch(name){case'reset':state.view='dashboard';state.showSolver=false;state.caregiver='none';state.provider='none';state.rest=false;state.selectedCare='tele';state.addon=null;render();notify('Demo reset. All example requests are cleared.');break;
+case'fullscreen':if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});}else{document.documentElement.requestFullscreen?.().catch(()=>notify('Fullscreen is unavailable in this browser.'));}break;
+case'solver':state.showSolver=true;render();notify('Two practical options are ready to review.');break;
+case'request-caregiver':state.caregiver='requested';render();notify('Simulated request sent. Caregiver acceptance is still needed.');break;
+case'accept-caregiver':state.caregiver='accepted';render();notify('Caregiver accepted the demo request.');break;
+case'request-provider':state.provider='requested';render();notify('Demo request pending provider review.');break;
+case'confirm-provider':state.provider='confirmed';render();notify('Provider confirmation simulated: remote follow-up at 14:00.');break;
+case'rest':state.rest=!state.rest;render();notify(state.rest?'Personal time reserved in the demo.':'Rest block removed.');break;}}
+document.addEventListener('click',e=>{const view=e.target.closest('[data-view]');if(view){route(view.dataset.view);return;}const a=e.target.closest('[data-action]');if(a){action(a.dataset.action);return;}const care=e.target.closest('[data-care]');if(care){state.selectedCare=care.dataset.care;render();return;}const addon=e.target.closest('[data-addon]');if(addon){state.addon=state.addon===addon.dataset.addon?null:addon.dataset.addon;render();return;}});
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,[contenteditable]'))return;const map={1:'dashboard',2:'calendar',3:'circle',4:'options',5:'wellbeing'};if(map[e.key])route(map[e.key]);if(e.key.toLowerCase()==='f')action('fullscreen');if(e.key==='Escape'&&document.fullscreenElement)document.exitFullscreen?.();});
+render();
+})();
+</script>
+</body>
+</html>
