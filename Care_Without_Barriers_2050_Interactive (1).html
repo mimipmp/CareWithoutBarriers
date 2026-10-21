@@ -229,7 +229,57 @@ function wellbeing(){return `${header('05 / Care for the Caregiver',"MM's Wellbe
 <div class="grid content-2col"><section class="card"><div class="card-top"><h2>Daily care workload</h2>${tag('Illustrative data')}</div><div class="grid triple"><div class="scenario-item"><div class="big-number">6 hrs</div><div class="tiny-label">Assigned family-care responsibilities</div></div><div class="scenario-item"><div class="big-number">${state.rest?'30 min':'0 min'}</div><div class="tiny-label">Personal time intentionally protected</div></div></div><div style="font-size:12px;color:#638087;font-weight:750;margin-top:20px">Example day: high caregiving load</div><div class="progress-track"><div class="progress-fill"></div></div><div class="tiny-label">This illustration is a schedule-based workload indicator, not a psychological or medical assessment.</div></section>
 <section class="card"><div class="card-top"><h2>Make room for MM</h2>${ico('sun')}</div><p>${state.rest?'A 30-minute personal break has been placed in the demo schedule, subject to confirmed care coverage.':'MM has no personal time reserved today. The system can suggest a short break once the household’s essential care tasks are covered.'}</p>
  ${state.rest?`<div class="feedback">${ico('check','btn-icon')} Rest block reserved: 16:00–16:30 (demo)</div><button class="outline-btn full mt14" data-action="rest">Remove demo break</button>`:`<button class="primary-btn full mt20" data-action="rest">${ico('calendar','btn-icon')} Reserve 30 minutes</button>`}
- <div class="barrier" style="margin-top:14px">${ico('info')} The final system should never imply that taking a break replaces actual caregiver coverage.</div></section></div>`;}
+ <div class="barrier" style="margin-top:14px">${ico('info')} The final system should never imply that taking a break replaces actual caregiver coverage.</div>
+  <div class="card mt20">
+  <div class="card-top">
+    <h2>Daily Health Check-In</h2>
+    ${ico('clipboard')}
+  </div>
+
+  <p>
+    Family members can provide a quick daily health update.
+    This helps caregivers identify concerns early.
+  </p>
+
+  <div style="margin-top:15px">
+
+    <label>
+      <input type="radio" name="healthstatus" checked>
+      Good
+    </label>
+
+    <br><br>
+
+    <label>
+      <input type="radio" name="healthstatus">
+      Normal
+    </label>
+
+    <br><br>
+
+    <label>
+      <input type="radio" name="healthstatus">
+      Unwell
+    </label>
+
+  </div>
+
+  <textarea
+    style="
+      width:100%;
+      height:80px;
+      margin-top:15px;
+      padding:10px;
+    "
+    placeholder="Enter symptoms or notes..."
+  ></textarea>
+
+  <br><br>
+
+  <button class="primary-btn">
+    Submit Check-In
+  </button>
+</div></section></div>`;}
 function addons(){const list=[['checkin','clipboard','Daily Health Check-in','A very simple daily status and concern form for family members, potentially reviewed by a clinician with permission.'],['passport','file','Family Health Passport','A permission-based summary of contacts, medication lists and approved care instructions.'],['summary','chart','Weekly Care Summary','Overview of completed and pending tasks, delegation and protected personal time.']];return `<div class="family-strip" style="margin-top:18px"><div class="heading">POSSIBLE FUTURE ADD-ONS · NOT REQUIRED FOR THE FIRST MVP</div><div class="addon-row">${list.map(([id,ic,title])=>`<button class="addon" data-addon="${id}" aria-expanded="${state.addon===id}">${ico(ic)}${title}</button>`).join('')}</div>${state.addon?`<div class="feedback dark mt14">${list.find(x=>x[0]===state.addon)[3]}</div>`:''}</div>`;}
 function render(){const view=state.view;const pages={dashboard,calendar,circle,options,wellbeing};document.getElementById('page-content').innerHTML=pages[view]()+addons();document.querySelectorAll('.nav-btn').forEach(b=>{const selected=b.dataset.view===view;b.classList.toggle('active',selected);selected?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});}
 let toastTimer=null;
