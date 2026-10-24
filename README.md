@@ -1,486 +1,311 @@
-# Web Application — Product Requirements (Version 1.0 on 15 Oct)
-**Project:** GATI 11 — Group 5
-**Product Type:** Family Care Coordination Web Application
-**Target:** Functional web prototype for December 2026
+# Care Without Barriers 2050
 
-## 1. Project Overview
-Care Without Barriers is a family-centered Future Home Hospital web application designed to help families coordinate healthcare responsibilities, access appropriate care services, and reduce the burden on primary caregivers.
+**Family Care Coordination for Future Home Hospital**  
+**GATI 11 · Group 5 · Developer Handoff README · v2.0 · 25 October 2026**
 
-The platform should provide one connected system for managing family health information, medical appointments, medication schedules, caregiver availability, healthcare services, and personal wellbeing.
+> **One family. Many health needs. One coordinated care system.**  
+> **PLAN** shared care, **CONNECT** people and services, **SUPPORT** the caregivers.
 
-Core Value Proposition:
+## 1. Product brief
 
-Right care, for the right person, at the right place, at the right time — without overwhelming the caregiver.
+Build a **responsive, functional family healthcare coordination web app** that reduces the administrative and mental workload of a primary family caregiver. It must connect information, schedules, people, and potential support options in **one shared workflow**, rather than offering unrelated feature pages.
 
-The application must focus on three core functions:
+**Core question:** How can a working caregiver coordinate several family members' healthcare needs, reduce avoidable scheduling/travel burdens, share responsibilities, and protect their own wellbeing?
 
-| Function | Purpose |
-|---|---|
-| PLAN | Organize shared healthcare schedules, important care information, and detect scheduling conflicts |
-| CONNECT | Coordinate suitable home-based, online, community, and hospital healthcare services |
-| SUPPORT | Distribute caregiving responsibilities and protect the primary caregiver's personal wellbeing |
+**What makes this different from a generic calendar:** The system understands **who needs care, who must accompany/supervise them, who is available and qualified, and whether care coverage is confirmed**. It proactively finds scheduling and coverage problems, proposes options, and lets humans approve consequential actions.
 
-The platform should help the family answer:
+### 1.1 Core experience
 
-1. Who needs care?
-2. What needs to be done, and when?
-3. Who is available to help?
-4. Where can the required care be received?
-5. How can the caregiver's own health and time be protected?
+1. **PLAN:** Consolidate profiles, appointments, medication *reminders*, work/personal events, and necessary caregiving; detect conflicts.
+2. **CONNECT:** Coordinate family helpers and present relevant home, online, community, transport, and in-person care arrangements.
+3. **SUPPORT:** Distribute tasks and make the organizer's own time and wellbeing visible.
 
-## 2. Target Users and Demo Scenario
-#### Primary User
+### 1.2 Product boundaries
 
-MM, 45 years old (Thailand, 2050)
+- This is a **student prototype for a fictional 2050 scenario**, not a clinically certified medical device, diagnostic tool, emergency system, hospital booking system, or EHR.
+- It **must not** make a diagnosis, decide that someone can skip required medical care, change prescriptions, infer medication doses, or claim that providers/caregivers have accepted requests when they have not.
+- **Only healthcare providers determine** whether an in-person visit can be replaced by teleconsultation or home care.
+- **Use fictional seed data only** for the public/demo environment. Do not upload real medical records or sensitive survey responses into an unsecured development database or AI prompt.
 
-A working mother responsible for managing healthcare for her multigenerational household while balancing work and family responsibilities.
+## 2. Target users and demo household
 
-#### Example Family Profiles
-| Member | Age | Health / Personal Situation |
+### Primary user
+
+**MM**, age 45 in 2050, is a working mother in Thailand and the primary family-care organizer. She juggles work, parenting, appointments, home supervision, coordination and her own rest.
+
+### Fictional household
+
+| Person | Age | Context / care requirements |
 |---|---:|---|
-| MM | 45 | Working mother, primary caregiver |
-| Grandma | 75 | Diabetes, high blood pressure, regular health monitoring and follow-ups |
-| Grandpa | 75 | Cancer, bedridden, needs regular home care |
-| Husband | 45 | Busy work schedule; sometimes available for caregiving |
-| Son | 15 | Healthy, attending school |
+| MM | 45 | Works; organizes household healthcare; needs personal time |
+| Grandma | 75 | Diabetes and hypertension; routine follow-ups and home health logs |
+| Grandpa | 75 | Cancer; bedridden; ongoing home supervision/care |
+| Husband | 45 | Busy job; can help only when available |
+| Son | 15 | Generally healthy; school schedule |
 
-The prototype should initially use this household as its preloaded demonstration data, while allowing developers to add or edit family members.
+### Secondary actors
 
-## 3. Website Structure and Navigation
-The application should have one shared navigation menu containing six primary pages:
+- Family helpers/relatives and approved backup caregivers
+- Professional home-care workers / nurses
+- Clinics, hospitals, pharmacists, community care services
+- Transport/accessible transport providers
 
-1. Home / Family Dashboard
-2. Family Members
-3. Smart Calendar
-4. Care Circle
-5. Help & Care Services
-6. My Wellbeing All pages must use the same family and care-task data. For example, when an appointment is created in the Smart Calendar, it should automatically appear on the Family Dashboard and in the relevant family member's profile. The website should be responsive and usable on both desktop and mobile devices.
+**Important:** Do not assume that every family member needs medical treatment. A family profile should exist even for healthy members because their availability affects the schedule.
 
-## 4. Functional Requirements
-### Page 1 — Home / Family Dashboard
+## 3. Site map and pages
 
-Purpose: Provide an immediate overview of the family's current healthcare situation.
+Suggested navigation: **Home | Family | Calendar | Care Circle | Find Care | My Wellbeing**. AI assistance is **embedded across relevant pages**, not necessarily a separate complex product.
 
-This is the website's landing page after login.
+### 3.1 Home / Family Dashboard (`/`)
 
-#### Required Components
+**Purpose:** Answer, at a glance: *What needs attention? Who needs help? What is unresolved today?*
 
-##### A. Family Overview
+Must show:
+- Family summary cards: name, age, key care needs, next scheduled item
+- Today's and tomorrow's appointments, reminders and care tasks
+- **Unresolved conflicts** and **care coverage gaps** with clear status
+- Pending/accepted caregiving requests
+- Quick actions: **Add event**, **Assign caregiver**, **View conflict**, **Find service**
+- **Proactive Care Briefing** based on real stored demo data (see section 5)
 
-- Display cards for all family members.
-- Each card shows name, age, health status or condition summary, and next appointment or care task.
+**Acceptance:** Changes anywhere in the app are reflected on the dashboard immediately or on refresh, without manually duplicating entries.
 
-- Clicking a family member opens their detailed profile.
+### 3.2 Family Members (`/family` and `/family/:id`)
 
-##### B. Today's Care Summary
+Profile fields (keep edit forms short; optional fields are allowed):
+- Name, age/date of birth, relationship, care needs, important contacts
+- Health conditions, medications **as user-entered reference/reminder data**, allergies/care notes where appropriate
+- Doctors/providers and locations
+- Upcoming appointments and associated tasks
+- Care needs: escort, accessibility, home supervision, transport, etc.
+- Visibility/permissions for sensitive information
 
-- Upcoming hospital or clinic appointments
-- Medication reminders
-- Home nursing or caregiving tasks
-- Work or school commitments affecting care
-- Outstanding or overdue tasks
+Must support **create / view / edit** and link records to calendar events and care tasks. Healthy household members may have only basic information and availability.
 
-##### C. Important Alerts
+### 3.3 Smart Care Calendar (`/calendar`) — **HERO FEATURE**
 
-- Scheduling conflicts
-- Unassigned caregiving responsibilities
-- Upcoming medical appointments
-- Important reminders
+Must support:
+- Day/week view (month view is optional)
+- Create/edit/delete a personal, work, school, appointment, home-care, or medication-reminder event
+- Each event: participant(s), start/end, event type, location or virtual mode, assigned caregiver(s), **escort/supervision requirement**, flexibility (fixed/requestable), and status
+- Different visual styles for medical care, personal commitments, caregiver assignments, and unresolved conflicts; don't rely on color alone
+- Conflict cards explaining **why** an event cannot be covered and **who is affected**
+- Action buttons linking to **Care Circle** / **Find Care** / **request a change** (not automatic rescheduling)
 
-##### D. Quick Actions
+**Conflict cases to implement first:**
+1. The **same caregiver** is assigned to overlapping commitments.
+2. A patient needs an **escort/supervisor**, but no confirmed available caregiver is assigned.
+3. An assigned caregiver's **work or protected time** overlaps with the assigned task.
+4. Optional: a caregiver can't reasonably cover back-to-back events at distant locations (configurable travel buffer; never invent travel-time estimates).
 
-- Add appointment
-- Add medication or care task
-- Assign caregiver
-- View calendar
-- Find care service
+**Never treat a pending request as confirmed coverage.** Recompute warnings when event times, availability, assignments, or acceptance status changes. Provide clear next-step suggestions with assumptions.
 
-#### Expected Behavior
+### 3.4 Care Circle (`/care-circle`)
 
-The dashboard must update when underlying information changes elsewhere in the application.
+**Purpose:** Distribute care instead of expecting MM to do everything.
 
-Example: If Grandma's appointment is rescheduled in the Smart Calendar, the updated time should also be displayed on the dashboard.
+- Show helpers, relationship/role, stated availability, and relevant task capacity/eligibility
+- Create task: patient, care activity, start/end, notes, required assistance, suggested caregiver
+- Assign/request another caregiver; status flow: **unassigned → requested → accepted / declined → completed**; cancellation allowed
+- Distinguish **requested** from **accepted**; only accepted, non-conflicting coverage resolves a coverage gap
+- Reflect any assignment or status update in Calendar and Dashboard
+- If no one is suitable, explicitly show **“No confirmed coverage”** — do not fabricate availability
+- Show workload by person using scheduled task hours, but do not force an unsafe or unwilling person to accept a task
 
-### Page 2 — Family Members & Health Profiles
+### 3.5 Help & Care Services (`/services`)
 
-Purpose: Store important information for each family member in one accessible location.
+**Purpose:** Explore alternatives and organize logistics, not provide medical triage.
 
-#### Required Information
+Service categories:
+- Provider-approved teleconsultation / routine follow-up
+- Home nursing, monitoring support, rehabilitation, medicine delivery
+- Community health support
+- Companion care / buddy talk / caregiver support
+- Transport and accessible transport
+- Hospital/clinic visits
 
-##### A. Personal Information
+For the MVP, build a **searchable fictional/sample directory**: category, description, location/remote, accessibility, eligibility notes, contact/request option and stated availability. Add simple filters.
 
-- Full name
-- Age / date of birth
-- Family relationship
-- Contact information, when applicable
-- General availability (work, school, or caregiving schedule)
+A request can be drafted/submitted in the demo, with explicit **pending** state; provider confirmation must be simulated or entered manually. When confirmed, it creates/updates a Calendar event. **No implied live connection** to actual hospitals, bookings, transport providers or video-doctor consultations.
 
-##### B. Health Information
+### 3.6 My Wellbeing (`/wellbeing`)
 
-- Existing health conditions
-- Current medications and prescribed schedules
-- Allergies, if relevant and known
-- Assigned doctors, hospitals, or clinics
-- Important care instructions
-- Next medical appointment
+**Purpose:** Make MM visible as a person, not only a resource.
 
-##### C. Care Requirements
+- Personal care-task hours and upcoming workload using actual planned tasks
+- Simple optional check-in: sleep, energy/mood/stress **self-report** (no clinical assessment)
+- Personal appointments and rest-time blocks on Calendar
+- Flag unprotected rest time or excessive scheduling pressure as **planning insights**, not a diagnosis of burnout
+- Provide a way to ask Care Circle for help before blocking rest time where care coverage is required
+- Keep personal wellbeing responses **private by default**
 
-- Needs assistance with mobility
-- Needs transportation support
-- Requires home supervision
-- Requires home nursing
-- Requires assistance with appointments or medication
+## 4. Required end-to-end demo story
 
-#### Required Functions
+**“An overwhelming Tuesday in 2050”** (fictional events):
 
-- Add a new family member
-- Edit profile information
-- View individual medical and care schedules
-- Access associated care tasks and responsible caregivers This page should serve as the single source of family profile information used throughout the website. Medical information must not be visible to every person automatically. Access should depend on permission and caregiving responsibilities.
-
-### Page 3 — Smart Care Calendar
-
-Purpose: Combine healthcare activities and personal commitments into one shared family calendar.
-
-#### Required Functions
-
-##### A. Shared Calendar
-
-Display:
-
-- Hospital/clinic appointments
-- Medication reminders
-- Teleconsultations
-- Home nursing visits
-- Caregiving tasks
-- Work and school schedules
-- Personal or rest time Support daily, weekly, and monthly views. Use different categories or colors to distinguish activities.
-
-##### B. Add and Manage Events
-
-Users should be able to:
-
-- Create events
-- Select related family member(s)
-- Set date, start time, end time, location and event type
-- Specify whether caregiver assistance is required
-- Assign or request a caregiver
-- Edit, reschedule or cancel events
-
-##### C. Smart Conflict Detection — KEY FEATURE
-
-The system should identify:
-
-- Two appointments requiring the same person's attendance at overlapping times
-- A caregiver assigned to multiple incompatible tasks
-- A care task that requires supervision but has no confirmed caregiver
-- Conflicts between caregiving duties and work/personal commitments
-
-##### D. Coordination Suggestions
-
-When a conflict is detected, display possible arrangements:
-
-- Request another available caregiver
-- Suggest an alternative scheduling slot
-- Mark the task as requiring further coordination
-- Show a possible remote-care alternative if that service is already offered and approved by the healthcare provider Do not automatically reschedule real medical appointments or decide whether clinical care can be replaced with telemedicine.
-
-#### Expected Behavior
-
-When a user changes the appointment or caregiver assignment, the conflict status should be recalculated immediately.
-
-### Page 4 — Care Circle
-
-Purpose: Distribute caregiving responsibilities among family members, relatives, and home-care workers.
-
-#### Required Functions
-
-##### A. Caregiver Network
-
-- Display available caregivers and their roles.
-- Show each caregiver's availability.
-- Identify their assigned tasks.
-
-##### B. Task Assignment
-
-- Create care tasks.
-- Assign tasks to another caregiver.
-- Specify date, time, patient and instructions.
-- Allow caregivers to accept or decline a request.
-- Mark tasks as pending, accepted, in progress, or completed.
-
-##### C. Care Coverage
-
-- Identify periods without confirmed caregiver support.
-- Display unassigned responsibilities.
-- Highlight when the primary caregiver has too many overlapping tasks.
-
-##### D. Shared Task Tracking
-
-- Everyone with permission can see the relevant task status.
-- When a caregiver accepts or completes a task, the family calendar and dashboard should update. Example Grandpa requires home supervision at 10:30 AM, but MM is accompanying Grandma to a hospital appointment. The Care Circle allows MM to request assistance from her husband, a relative, or a home-care worker. The task is only considered covered after the caregiver accepts.
-
-### Page 5 — Help & Care Services
-
-Purpose: Help families discover and coordinate healthcare support beyond the household.
-
-This page connects the family home to external healthcare and caregiving services.
-
-#### Service Categories
-
-##### A. Medical Consultation
-
-- Teleconsultation
-- Online follow-up
-- Clinic or hospital consultation
-
-##### B. Home-Based Healthcare
-
-- Home nursing
-- Home rehabilitation
-- Remote health monitoring
-- Medicine delivery
-
-##### C. Personal and Social Support
-
-- Companion care
-- Buddy talk / social companionship
-- Caregiver support services
-
-##### D. Transportation Assistance
-
-- Hospital transportation
-- Wheelchair-accessible transportation
-- Mobility assistance
-- Home-to-healthcare-facility travel planning
-
-#### Required Functions
-
-- Browse service categories
-- Filter by patient needs, location, delivery mode, and accessibility requirements
-- Display service descriptions
-- Show example availability and contact information
-- Submit a simulated service inquiry or request
-- Add a confirmed or manually entered service appointment to the family calendar
-
-#### Important Implementation Note
-
-For the December prototype, the service catalogue may use a small mock database with representative providers and care services.
-
-Actual third-party booking, payment, medical consultation, and hospital system integration are outside the initial scope unless access is explicitly available.
-
-The system must clearly distinguish request submitted, pending confirmation, and confirmed appointment.
-
-### Page 6 — My Wellbeing
-
-Purpose: Ensure that the family organizer or primary caregiver can monitor their own wellbeing instead of focusing exclusively on other family members.
-
-This page must be personalized to the logged-in user.
-
-#### Required Components
-
-##### A. Personal Health Check-in
-
-- Daily mood or stress self-rating
-- Sleep duration (self-reported)
-- Fatigue level
-- Optional personal health notes
-
-##### B. Caregiving Workload Overview
-
-- Total scheduled caregiving hours
-- Number of assigned responsibilities
-- Days with unusually heavy caregiving schedules
-- Personal free time available
-
-##### C. Personal Time Planner
-
-- Add rest or personal time to the shared calendar
-- Identify conflicts affecting protected rest periods
-- Encourage sharing tasks when the care schedule is overloaded
-
-##### D. Self-Care Reminders
-
-- Personal health check-up reminders
-- Rest and sleep reminders
-- Breaks and personal activities
-
-#### Expected Behavior
-
-The application should show scheduling-based workload information without claiming to clinically diagnose stress, anxiety, or burnout.
-
-Sensitive mood and wellbeing entries should remain private unless the user explicitly chooses to share them.
-
-## 5. How Features Should Work Together
-The web application must work as one integrated system, not six unrelated modules.
-
-#### Primary User Journey
-
-##### Step 1 — VIEW
-
-MM logs in and sees her family's health overview on the dashboard.
-
-##### Step 2 — PLAN
-
-She checks the Smart Calendar and notices overlapping healthcare activities.
-
-##### Step 3 — DETECT
-
-The Conflict Solver highlights an appointment or caregiving coverage problem.
-
-##### Step 4 — COORDINATE
-
-MM opens Care Circle to request backup assistance or reviews another possible care arrangement.
-
-##### Step 5 — CONNECT
-
-If appropriate, MM uses Help & Care Services to explore a home-care service, transportation option, or provider-approved teleconsultation.
-
-##### Step 6 — SUPPORT
-
-The care schedule is updated, responsibilities are shared, and MM can reserve time for her own wellbeing.
-
-Integrated Workflow:
-
-Family Information → Dashboard → Calendar → Conflict Detection → Care Circle / Care Services → Updated Schedule → Caregiver Wellbeing
-
-## 6. Prototype Demo Scenario
-The website should support the following realistic scenario for the final GATI demonstration.
-
-Tuesday, 2050| Time | Family Member | Event |
+| Time | Person | Event / requirement |
 |---|---|---|
-| 09:00–11:00 | MM | Important work meeting |
-| 10:00 | Grandma | Routine hospital follow-up |
-| 10:30 | Grandpa | Requires home supervision |
-| 09:00–12:00 | Husband | Unavailable due to work |
+| 09:00–11:00 | MM | Work meeting; unavailable |
+| 10:00 | Grandma | Routine follow-up; needs an escort |
+| 10:30 | Grandpa | Home supervision required |
+| 09:00–12:00 | Husband | At work; unavailable |
 
-#### Demonstration Flow
+The prototype should demonstrate the following **observable state changes**:
 
-1. MM opens the Family Dashboard.
-2. The system displays a scheduling/coverage warning.
-3. MM opens the Smart Calendar to inspect the conflict.
-4. The Conflict Solver explains which responsibilities are incompatible.
-5. MM opens Care Circle to request help from an available backup caregiver.
-6. MM reviews the possible alternatives for Grandma's appointment in Help & Care Services.
-7. After the necessary arrangements are confirmed in the demo, the calendar updates.
-8. MM opens My Wellbeing to reserve personal time. The demonstration should clearly communicate how the platform reduces coordination workload.
+1. MM opens **Home** and sees an unresolved care coordination warning.
+2. **Calendar** shows exactly why the schedule is infeasible (work conflict + no confirmed escort/supervision coverage).
+3. **Care Conflict Solver** proposes feasible *options*, such as finding an eligible backup caregiver or requesting a different appointment time / provider-approved remote follow-up.
+4. MM sends a **Care Circle** task request to a demo backup caregiver.
+5. The request remains **Pending**; no conflict is shown as solved yet.
+6. Switch to the demo caregiver account/view; caregiver **Accepts** (if available and eligible).
+7. Dashboard/Calendar updates: the corresponding coverage warning is resolved **only if actual requirements are met**. Any remaining gap stays visible.
+8. MM creates a personal rest block and sees the updated family care plan and daily summary.
 
-## 7. Data and Integration Requirements
-For consistency, the application should use shared data structures across its modules.
+The final GATI demonstration is expected to include a **10-minute presentation + 5-minute acted/recorded skit**, so design this flow to be reliable even offline or without third-party APIs.
 
-Core Data Entities| Entity | Suggested Fields |
+## 5. AI assistance and autonomy — professor feedback
+
+**Goal:** Move from a passive calendar to a **proactive care coordinator**, while keeping humans in control.
+
+### 5.1 Automate what is deterministic (required)
+
+| Feature | Behavior | Approval? |
+|---|---|---|
+| Conflict detection | Flag time/coverage conflicts when data changes | None needed |
+| Missing coverage detection | Identify unassigned or unconfirmed essential tasks | None needed |
+| Daily care briefing | Summarize upcoming events, pending tasks and conflicts | None needed |
+| Candidate caregiver suggestions | Rank **actually available and eligible** people based on stated availability and workload | MM reviews before request |
+| Care arrangement options | Show alternative time/support modes with explicit assumptions | MM reviews; clinical/provider approval where relevant |
+
+**Implementation approach:** Start with **rules/constraints**, not an LLM. Make it explainable (e.g. “MM is busy 09:00–11:00 and Grandma needs an escort at 10:00”). Suggestions must never silently overwrite the schedule.
+
+### 5.2 Add an optional AI conversational layer (P1/stretch)
+
+Examples of supported questions:
+- “What conflicts do we have tomorrow?”
+- “Who is available to help Grandpa on Tuesday?”
+- “Summarize Grandma's upcoming appointments.”
+- “Which tasks still have no confirmed caregiver?”
+- “Prepare a message asking for backup care.”
+
+If using an LLM:
+- Retrieve only **authorized, structured app data**; pass minimum necessary fields.
+- Produce explanations and **draft actions**; do not let the model independently change records or send external requests.
+- Display the data basis and uncertainty; if information is absent, say **“I don't have that information.”**
+- Never offer clinical diagnosis, treatment, medication changes or a determination that a hospital visit is unnecessary.
+- Put all meaningful mutations behind **user confirmation and server-side validation**.
+- Provide a **rule-based briefing fallback** when an API key, network, or model is unavailable.
+
+### 5.3 Autonomy levels
+
+- **Auto (low-risk):** calculate conflicts; mark unconfirmed care coverage; produce an on-demand briefing.
+- **Suggest + approve:** rearrangement proposals, helper matching, task request drafts and personal-time suggestions.
+- **External confirmation required:** caregiver acceptance, provider appointment changes, professional home care, transport/service bookings.
+- **Never automated:** diagnosis, prescriptions, medical urgency judgment, clinical substitution or disclosure of private records without permission.
+
+## 6. Shared data model (suggested; adapt to your framework)
+
+Use stable IDs and timestamps. All UI modules must read/write a **single underlying data source**.
+
+| Entity | Key fields |
 |---|---|
-| Household | Household ID, name, members |
-| User Account | User ID, linked household member, role, permissions |
-| Family Member | Name, age, relationship, relevant care needs |
-| Health Profile | Conditions, medications, providers, care instructions |
-| Calendar Event | Event ID, person, type, date/time, location, caregiver requirement |
-| Care Task | Task ID, patient, assigned caregiver, status, start/end time |
-| Caregiver | User/member, availability, caregiving role |
-| Care Service | Service name, category, location, accessibility, availability |
-| Wellbeing Entry | User, date, sleep, mood, stress, notes |
+| `Household` | id, displayName, memberIds |
+| `User` | id, householdId, linkedMemberId, role, permissions |
+| `FamilyMember` | id, name, age, relationship, careNeeds, healthProfileVisibility |
+| `HealthProfile` | memberId, conditions, medicationReminders, providerContacts, optionalNotes |
+| `Caregiver` | userId/memberId, eligibility/skills, availabilityBlocks, assignedTasks |
+| `CalendarEvent` | id, memberIds, kind, startAt, endAt, timezone, location, fixedOrRequestable, assistanceRequired, status |
+| `CareTask` | id, patientId, eventId, assigneeId, requiredRole, startAt, endAt, status, notes |
+| `ServiceOption` | id, category, location, mode, requirements, contact, verificationStatus |
+| `ServiceRequest` | id, optionId, requesterId, eventId, status (draft/pending/confirmed/declined) |
+| `WellbeingEntry` | id, userId, date, optionalSleep/mood/stress, privateByDefault |
 
-#### Important Functional Rules
+**Minimum requirements:**
+- Updates to an event/task must propagate to Dashboard, Calendar and Care Circle.
+- Times should be unambiguous (store ISO timestamps + timezone). Demo defaults to Thailand time; allow Japan time during team testing.
+- Do not conflate **event ownership**, **care recipient**, and **responsible caregiver**.
+- Model **availability** separately from task assignment; a caregiver can decline a request.
+- If demo uses a single login, provide an explicit **demo role switch** for caregiver acceptance without pretending real multiuser authorization exists.
 
-- One family member may have multiple healthcare appointments.
-- One appointment may require another family member or caregiver to attend.
+## 7. UX guidelines
 
-- One caregiver may have multiple tasks, but overlapping commitments should be flagged.
-- Unaccepted caregiver requests must remain pending.
-- Changes should be reflected across Dashboard, Calendar and Care Circle.
-- Shared care information must be accessible only to authorized users. For a working prototype, sample data may be stored in a lightweight database. Developers may also use local persistent storage for a controlled offline demonstration, provided the data model and interactions are consistent.
+- Warm, calm, readable, modern family healthcare UI; accessible contrast, keyboard navigation, large click targets, clear states.
+- Prioritize **clarity over futuristic decorations**. MM should immediately see what needs attention.
+- Use approachable wording: “Needs a caregiver”, “Request pending”, “Coverage confirmed”, “Conflict unresolved”.
+- Differentiate **information**, **suggestion**, **request**, and **confirmed action** everywhere.
+- Responsive desktop and mobile; empty, loading, error and success states.
+- Support clear labels and avoid color-only indicators; design for older adults and low digital literacy.
+- Prepare app copy/data for future Thai, English and Japanese localization; a complete three-language implementation is optional.
 
-## 8. User Experience and Interface Requirements
-#### Design Direction
+## 8. Build priorities (scope control)
 
-- Clean, welcoming, family-centered healthcare interface
-- Simple navigation and minimal unnecessary complexity
-- Accessible for both working adults and older family members
-- Desktop and mobile responsive
-- Clear visual distinctions between appointments, tasks, conflicts, and completed activities
-- Readable typography and sufficiently large interaction targets
-- High contrast; alerts should not depend on color alone
+| Priority | Deliverable | Definition |
+|---|---|---|
+| **P0 — must ship** | Family profiles + Home dashboard | CRUD for fictional household; upcoming tasks and statuses |
+| **P0 — must ship** | Shared Calendar | Create/edit events and caregiver requirements |
+| **P0 — must ship** | Conflict & coverage engine | Correctly flags and explains the Tuesday demo conflicts |
+| **P0 — must ship** | Care Circle | Request → accept/decline → update real coverage state |
+| **P0 — must ship** | Proactive briefing | Rule-based summary of tasks, conflicts, and uncovered care |
+| **P1 — if P0 works** | My Wellbeing | Self-check-in, workload view, rest block; private by default |
+| **P1 — if P0 works** | Help & Care Services | Demo catalogue, service request, pending/confirmed states |
+| **P1 — if P0 works** | Caregiver workload suggestions | Explainable, rule-based matching; no forced assignments |
+| **P2 — stretch** | LLM natural-language assistant | Answers only from authorized stored demo data |
+| **P2 — not required** | Real hospital, telehealth, transport APIs; IoT; payment; EHR | Future integrations only |
 
-#### Navigation Principle
+**Project rule:** Do not sacrifice reliability of P0 to build a flashy but untrustworthy AI chat feature.
 
-Users should reach their most important information within one or two interactions.
+## 9. Acceptance tests / definition of done
 
-#### General User Flow
+Developers should demonstrate all **P0** items without editing source code mid-demo:
 
-Login → Family Dashboard → Select Feature → Perform Action → Updated Family Dashboard
+- [ ] Add/edit a household member and see the change on Home.
+- [ ] Create/edit a healthcare event and see it on Calendar, profile, and Home.
+- [ ] The Tuesday scenario reliably displays conflicting appointments and an **uncovered required care task**.
+- [ ] An overlapping caregiver assignment is flagged.
+- [ ] System shows **why** the conflict exists and offers possible next steps.
+- [ ] Requesting a caregiver does **not** resolve the warning before acceptance.
+- [ ] An eligible caregiver can accept/decline (real account or clearly labeled demo role-switch).
+- [ ] An accepted **nonconflicting** assignment updates care coverage everywhere.
+- [ ] An unresolved task remains visible if no suitable help is available.
+- [ ] Daily briefing reflects the current data, including pending and unresolved items.
+- [ ] Reloading the page retains demo changes through database or suitable local persistence.
+- [ ] Prototype works on laptop and mobile; shows accurate request statuses and errors.
+- [ ] No real medical data is required or exposed during the public demo.
 
-## 9. Prototype Scope and Priorities
-#### Priority 1 — Must Work (MVP)
+**Optional P1 test:** User can reserve rest time, browse an example service, and create a simulated service request with an honest pending state.
 
-1. Family member creation and profile editing
-2. Functional family dashboard
-3. Shared calendar with event creation and editing
-4. Scheduling conflict and coverage detection
-5. Caregiver task assignment and acceptance
-6. Cross-page data updates
+## 10. Suggested work split and deliverables
 
-#### Priority 2 — Simplified Working Features
+| Lead | Primary responsibility |
+|---|---|
+| **Garn — engineering** | App implementation, calendar, conflict/coverage engine, integration |
+| **Kodai — ICE / Japan** | Shared data schema, rules/AI module, technical testing, localization considerations |
+| **Baifern — BASCII** | UX, accessibility, wireframes, care journey, usability test design |
+| **Shayan — BASCII** | User research, service/care stakeholder journeys, persona and skit |
+| **Mimi — Environmental Engineering / PM** | Requirements, scope decisions, cross-feature QA, family/caregiver impact and final presentation |
 
-7. Healthcare service catalogue with mock requests
-8. Personal wellbeing check-in and rest scheduling
-9. Basic reminders and upcoming-task indicators
+All roles are proposed and can be reassigned. Use a shared issue board and repository; every completed feature needs a testable demo and owner.
 
-#### Priority 3 — Future Enhancements
+### Suggested internal milestones
 
-10. Real telemedicine integration
-11. Actual hospital appointment systems
-12. Medication delivery or transport booking APIs 13.Real-time device/IoT monitoring 14.AI-assisted schedule optimization 15.External electronic medical record integration 16.Automatic push notifications Priority 3 features are not required for the December prototype.
+- **Late October:** freeze P0 scope, data schema, user journey and first UI.
+- **Early November:** working Family / Dashboard / Calendar with seeded Tuesday scenario.
+- **Mid-November:** real conflict handling and Care Circle acceptance loop.
+- **Late November:** user testing, usability fixes, briefing and optional P1 items.
+- **Early December:** freeze reliable demo, rehearse 5-minute skit and prepare Japan comparison questions.
+- **December 14–18, Japan visit:** demonstrate, collect feedback and document adaptation requirements.
 
-## 10. Technical and Safety Requirements
-- Use a modular frontend so features can be developed in parallel.
-- Use shared application state or a database for consistent updates.
-- Support multiple authorized users within the same household.
-- Ensure the conflict detection logic can be tested independently.
-- Preserve changes after refreshing the page.
-- Use fictional data for the demonstration.
-- Do not store real medical information in an unsecured prototype.
-- Protect private health and wellbeing information using appropriate role-based permissions.
-- Do not automatically make clinical decisions, modify prescriptions, or replace professional medical judgment.
-- Show loading, empty, success and error states for important interactions.
-- The system must not falsely indicate that an external healthcare service has been booked or confirmed.
+## 11. What the dev team should return
 
-## 11. Acceptance Criteria
-The prototype will be considered functionally complete when:
+Please provide:
 
-1. A user can add and edit family members and view updated information in the dashboard.
-2. A user can create healthcare and personal schedule events.
+1. **Runnable source code** in a shared repository with setup instructions and any environment-variable names (never commit secrets).
+2. **Seed/reset demo data** for MM's household and Tuesday scenario.
+3. **A stable demo URL or offline-capable build** that can run for the presentation.
+4. **Documented P0 acceptance test results** and a known-issues list.
+5. **A simple architecture/data-flow diagram** showing Calendar ↔ Care Circle ↔ Dashboard ↔ briefing.
+6. Clear labels for **real functionality vs simulated providers/AI**.
 
-3. The system identifies an actual conflict involving caregiver availability or overlapping attendance.
-4. A user can assign a caregiving task to another person.
-5. A caregiver can accept or decline the task, and the task status updates.
-6. An accepted care assignment can resolve an uncovered-care warning, if no other conflict remains.
-7. The service catalogue can be viewed and a simulated service request can be submitted.
-8. The organizer can record personal wellbeing information and add rest time to their calendar.
-9. Data stays consistent across relevant pages.
-10. The complete Tuesday 2050 demonstration can be performed end-to-end.
+### Final vision
 
-## 12. Expected Final Deliverable
-A working, interactive, responsive web application demonstrating how a primary family caregiver can
-
-PLAN — Organize family care schedules and identify conflicts.
-
-CONNECT — Coordinate relevant care services and healthcare arrangements.
-
-SUPPORT — Share caregiving responsibilities and protect personal wellbeing.
-
-The final website should be demonstrable through the GATI 11 family scenario and usable for a five-minute presentation skit.
-
-Success is not measured by the number of features, but by whether the system meaningfully helps one family manage complex healthcare responsibilities.
-
-## Three important implementation decisions
-coders should agree on these three points before they begin:
-
-First, the Home Page and Family Dashboard should be the same page. Avoid separate pages showing duplicated information. The landing page gives the overview, while the Family Members section provides detailed profiles.
-
-Second, the Smart Calendar and Care Circle must share the same data. This is the most important technical relationship in the entire system. If someone accepts a caregiving responsibility, the calendar and conflict status must update. Otherwise, the product becomes just a collection of separate tools.
-
-Third, keep the Care Conflict Solver as the main feature. The service catalogue and wellbeing tracker add value, but scheduling and coordination are what make your prototype meaningfully different from an ordinary family calendar.
-
-My suggested development sequence is data model and family profiles → dashboard and calendar → conflict detection → task allocation → care services → wellbeing. This allows the engineers to build a complete working user journey before adding extra capabilities.
-
+> In 2050, healthcare can happen at home, online, in the community or at a hospital. **Care Without Barriers helps families coordinate those choices without making one caregiver responsible for everything.**
