@@ -33,7 +33,7 @@ h1{margin:0;font-size:clamp(26px,3vw,38px);letter-spacing:-1.4px;line-height:1.1
 .chip.y{background:#fff0d8;color:var(--ambt)}.chip.g{background:#d9f5e9;color:var(--grnt)}.chip.r{background:var(--redbg);color:var(--red)}
 .btn{display:inline-flex;gap:7px;align-items:center;justify-content:center;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:780;border:1px solid #158984;background:var(--teal);color:#fff}
 .btn:hover{background:#0a7472}.btn.s{background:#e8f6f2;color:#1d716d;border-color:#b9dbd8}.btn.o{background:#fff;color:#37626b;border-color:#d3e1e0}.btn[disabled]{opacity:.5;cursor:not-allowed}
-.btn.d{background:#fff;color:var(--red);border-color:#e8bfb5}
+.btn.xl{text-decoration:none;min-height:44px}.btn.xl:focus-visible{outline:3px solid #ffb84d;outline-offset:2px}.btn.d{background:#fff;color:var(--red);border-color:#e8bfb5}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #edf1f1}.li:last-child{border:0}
 .tm{width:92px;flex-shrink:0;font-weight:850;font-size:12px;color:#0c8f91}
@@ -71,10 +71,15 @@ const KEY='cwb2050';
 const H={MM:{n:'MM',busy:[[540,660]],ok:['escort','supervision']},HU:{n:'Husband',busy:[[540,720]],ok:['escort','supervision']},noi:{n:'Aunt Noi',busy:[],av:[480,840],ok:['escort','supervision'],note:'Relative · available 08:00–14:00'},pim:{n:'Nurse Pim',busy:[],av:[600,720],ok:['supervision'],note:'Home-care professional · available 10:00–12:00 · supervision only'}};
 const CAND=['noi','pim'];
 const SV=[
-{id:'tele',cat:'Teleconsultation',n:'Clinic remote follow-up',d:'Routine follow-up by video, only if the clinician approves. Proposed slot 14:00.',ev:'e2',loc:'Remote',acc:'Video; family can assist',elig:'Provider decides if suitable'},
-{id:'nurse',cat:'Home nursing',n:'Home nursing supervision visit',d:'Professional home visit covering supervision for a bedridden patient.',ev:'e3',loc:'At home',acc:'Home visit',elig:'Provider confirms availability'},
-{id:'trans',cat:'Transport',n:'Accessible transport to clinic',d:'Wheelchair-friendly ride. Still needs an escort unless the provider says otherwise.',ev:'e2',loc:'Door to clinic',acc:'Accessible vehicle',elig:'Subject to driver availability'},
-{id:'comm',cat:'Caregiver support',n:'Community companion call',d:'Peer chat and respite information for primary caregivers.',ev:null,loc:'Phone / online',acc:'Low-tech friendly',elig:'Open to all caregivers'}];
+{id:'mordee',cat:'Teleconsultation',n:'MorDee (หมอดี)',d:'Consult doctors and specialists online through the MorDee app.',url:'https://mordeeapp.com/en/medical',lk:'MorDee medical services'},
+{id:'bedee',cat:'Teleconsultation',n:'BeDee by BDMS',d:'Book an online video consultation with a doctor through the BeDee app.',url:'https://www.bedee.com/teleconsultation',lk:'BeDee teleconsultation'},
+{id:'hah',cat:'Home care & nursing',n:'Health at Home',d:'Find an in-home caregiver to help an older adult or patient with daily activities and supervision.',url:'https://healthathome.in.th/',lk:'Health at Home'},
+{id:'sami',cat:'Home care & nursing',n:'Samitivej Care Plus @ Home — Srinakarin',d:'Arrange home nursing visits for specific services such as wound care or blood collection.',url:'https://www.samitivejhospitals.com/th/page/samitivej-care-home-snh',lk:'Samitivej Srinakarin home services'},
+{id:'welcab',cat:'Transport',n:'Welcab Together',d:'Rent a wheelchair van with a driver for planned hospital visits and other trips.',url:'https://welcabtogether.com/wheelchair-van/',lk:'Welcab Together wheelchair van service'},
+{id:'sky',cat:'Transport',n:'SkyLife Welcab',d:'Arrange a vehicle with a driver and wheelchair lift for travel to a scheduled appointment.',url:'https://skylife.co.th/%E0%B8%A3%E0%B8%96-welcab/',lk:'SkyLife Welcab service'},
+{id:'azt',cat:'Caregiver support',n:'Alzheimer\u2019s Disease and Related Disorders Association (สมาคมผู้ดูแลผู้ป่วยสมองเสื่อม)',d:'Find advice, resources, and support activities for families caring for someone with dementia.',url:'https://www.azthai.org/',lk:'Association website'},
+{id:'tec',cat:'Caregiver support',n:'Thai Elderly Care \u2014 Department of Older Persons',d:'Explore an 18-hour online course on basic elder care for family caregivers and volunteers.',url:'https://thaielderlycare.dop.go.th/about',lk:'Thai Elderly Care course information'}];
+const SVCATS=['All','Teleconsultation','Home care & nursing','Transport','Caregiver support'];
 const seed=()=>({view:'dash',role:'MM',rest:false,ci:{},svc:'All',req:[],sr:{},ev:[
 {id:'e1',who:'MM',t:'Work meeting',s:540,e:660,k:'work',h:'MM'},
 {id:'e2',who:'Grandma',t:'Hospital follow-up',s:600,e:660,k:'med',need:'escort',fx:'Fixed unless provider approves a change'},
@@ -132,8 +137,9 @@ function circle(){const me=S.role;
  ${!acc(e.id)&&!rs.some(r=>r.st==='requested')?'<div class="fb y">No confirmed coverage.</div>':''}</div>`}).join('');
  const wl=['MM','HU','noi','pim'].map(h=>`<div class="bl"><span class="nm">${H[h].n}</span><div class="bt"><i style="width:${Math.min(100,hrs(h)*40)}%"></i></div><b>${hrs(h)}h</b></div>`).join('');
  return hdr('03 / Connect','Care Circle','Share care so MM is not responsible for everything. Requested is not accepted.')+`<div class="g c2"><div>${tasks}</div><div><div class="card"><h3>Care hours by person</h3><p>Scheduled assigned hours only. Nobody is forced to accept.</p>${wl}</div><div class="fb">Status flow: unassigned → requested → accepted / declined. Use <b>View as</b> (top right) to answer as the caregiver.</div></div></div>`}
-function services(){const cats=['All',...new Set(SV.map(s=>s.cat))];
- return hdr('04 / Connect','Help & Care Services','Sample directory. Requests stay pending until a provider confirms. No live connection to real services.')+`<div class="fchips">${cats.map(c=>`<button class="${S.svc===c?'on':''}" data-a="flt" data-c="${c}">${c}</button>`).join('')}</div><div class="g c2">${SV.filter(s=>S.svc==='All'||s.cat===S.svc).map(s=>{const st=S.sr[s.id];return `<div class="card"><div class="hd"><h3>${s.n}</h3>${tag(s.cat)}</div><p>${s.d}</p><div class="lab">${s.loc} · ${s.acc} · ${s.elig}</div><div style="margin-top:12px" class="row">${!st?`<button class="btn" data-a="sreq" data-id="${s.id}">Draft & send request</button>`:st==='pending'?`${tag('Pending','y')}<button class="btn s" data-a="sok" data-id="${s.id}">Simulate provider confirmation</button>`:tag('✓ Confirmed (simulated)','g')}</div></div>`}).join('')}</div><div class="fb">Provider-approved only: the app organizes logistics. It never decides that a visit can be skipped.</div>`}
+function services(){const cats=SVCATS;if(!cats.includes(S.svc))S.svc='All';
+ const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+ return hdr('04 / Connect','Help & Care Services','Find care services and caregiver resources in Thailand. Choose a service to continue on its website.')+`<div class="fchips" role="group" aria-label="Filter services by category">${cats.map(c=>`<button class="${S.svc===c?'on':''}" aria-pressed="${S.svc===c}" data-a="flt" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="g c2">${SV.filter(s=>S.svc==='All'||s.cat===S.svc).map(s=>`<div class="card"><div class="hd"><h3>${esc(s.n)}</h3>${tag(esc(s.cat))}</div><p>${esc(s.d)}</p><div style="margin-top:12px" class="row"><a class="btn s xl" href="${s.url}" target="_blank" rel="noopener noreferrer" aria-label="${esc(s.n)}: ${esc(s.lk)} (opens in a new tab)">Visit website <span aria-hidden="true">\u2197</span></a></div></div>`).join('')}</div><div class="fb">Check service areas, availability, and fees directly with the provider where applicable.</div>`}
 function wellbeing(){const h=cares().filter(e=>who(e)==='MM').reduce((a,e)=>a+(e.e-e.s)/60,0);const mk=(k,opts)=>`<div class="seg">${opts.map(o=>`<button class="${S.ci[k]===o?'on':''}" data-a="ci" data-k="${k}" data-o="${o}">${o}</button>`).join('')}</div>`;
  const gap=problems().filter(p=>p.h==='MM').length;
  return hdr('05 / Support',"MM’s Wellbeing",'Caregiver time is a scheduling constraint, not an afterthought. Planning insights, not a health assessment.')+`<div class="g c2"><div class="card"><h3>Care workload</h3><div class="big" style="margin-top:8px">${h} h</div><div class="lab">Care tasks currently assigned to MM (from the Care Circle)</div><div class="bl"><div class="bt" style="flex:1"><i style="width:${Math.min(100,h*50)}%"></i></div></div>
@@ -152,11 +158,6 @@ function act(a,d){switch(a){
  case'acc':{const r=S.req.find(x=>x.id===d.id);r.st='accepted';const e=E(r.ev);const p=problems().find(x=>x.e===e);toast(p?'Accepted, but a conflict remains: '+p.r[0]:'Accepted. Coverage confirmed.');break}
  case'dec':S.req.find(x=>x.id===d.id).st='declined';toast('Declined. The gap stays visible.');break;
  case'flt':S.svc=d.c;break;
- case'sreq':S.sr[d.id]='pending';toast('Demo request drafted. Pending provider.');break;
- case'sok':{S.sr[d.id]='confirmed';const s=SV.find(x=>x.id===d.id),e=s.ev&&E(s.ev);
-  if(s.id==='tele'){e.s=840;e.e=870;e.need=null;e.mode='Remote follow-up (provider approved, demo)';e.t='Remote follow-up'}
-  if(s.id==='nurse')S.req.push({id:'q'+Date.now(),ev:'e3',h:'pim',st:'accepted'});
-  toast('Provider confirmation simulated. Calendar updated.');break}
  case'rest':S.rest=!S.rest;break;
  case'ci':S.ci[d.k]=d.o;break}
  render()}
