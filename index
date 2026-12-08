@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1C3177">
+<meta name="description" content="Care Without Barriers 2050 is an interactive family care coordination prototype for GATI 11.">
+<title>Care Without Barriers 2050</title>
+<style>
+:root {
+  color-scheme: light;
+  --science-blue: #1C3177;
+  --science-sub-color: #7F96C2;
+  --chula-pink: #DE5C8E;
+  --white: #FFFFFF;
+  --soft-pink: #F9E8EF;
+  --soft-blue: #E9EEF8;
+  --paper: var(--soft-blue);
+  --surface: var(--white);
+  --ink: var(--science-blue);
+  --muted: #4D5B7C;
+  --line: #CAD5E9;
+  --control-border: #687FA9;
+  --pink-line: #DDA9BD;
+  --accent: var(--science-blue);
+  --accent-hover: #14245A;
+  --accent-pressed: #D8E2F5;
+  --rail: var(--science-blue);
+  --rail-hover: #2F478C;
+  --rail-muted: #D7E1F5;
+  --success: #214D75;
+  --success-bg: var(--soft-blue);
+  --warning: #742845;
+  --warning-bg: var(--soft-pink);
+  --danger: #8E284A;
+  --danger-bg: #F7DCE7;
+  --focus: var(--science-blue);
+  --radius: 6px;
+  --page-pad: clamp(1.125rem, 4vw, 3.5rem);
+  font: 100%/1.52 "Segoe UI", system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+h1, h2, h3 { line-height: 1.17; text-wrap: balance; }
+h1 { font-size: 2.45rem; font-weight: 700; letter-spacing: -.046em; }
+h2 { font-size: 1.22rem; letter-spacing: -.025em; }
+h3 { font-size: 1rem; letter-spacing: -.012em; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+button, select { font: inherit; }
+button, select, .button, .nav-link { touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[tabindex="-1"] { scroll-margin-top: 1rem; }
+[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+.skip-link {
+  position: fixed;
+  z-index: 4;
+  inset: .5rem auto auto .5rem;
+  padding: .65rem .9rem;
+  background: var(--surface);
+  transform: translateY(-180%);
+}
+.skip-link:focus { transform: none; }
+.app { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 100vh; min-height: 100svh; }
+.rail {
+  --focus: var(--white);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 2.25rem 1.25rem 1.5rem;
+  background: var(--rail);
+  color: var(--white);
+}
+.brand, .rail-note { margin-inline: .65rem; }
+.brand { padding-bottom: 1.85rem; }
+.brand-name { display: block; max-inline-size: 11ch; font-size: 1.47rem; font-weight: 660; line-height: 1.1; letter-spacing: -.04em; }
+.brand-meta { display: block; margin-top: .6rem; font-size: .79rem; color: var(--rail-muted); }
+.rail nav { width: 100%; }
+.nav-group + .nav-group { margin-top: 1.3rem; }
+.nav-group ul { padding: 0; list-style: none; }
+.nav-label { margin: 0 0 .35rem .65rem; color: var(--rail-muted); font-size: .75rem; font-weight: 650; }
+.nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .5rem .65rem;
+  border-inline-start: 2px solid transparent;
+  border-radius: 0 4px 4px 0;
+  color: var(--rail-muted);
+  font-size: .91rem;
+  text-decoration: none;
+}
+.nav-link:hover { background: var(--rail-hover); color: var(--white); }
+.nav-link[aria-current="page"] { border-color: var(--chula-pink); background: var(--soft-blue); color: var(--ink); font-weight: 650; }
+.rail-note { max-inline-size: 22ch; margin-top: auto; padding-top: 2.5rem; font-size: .81rem; color: var(--rail-muted); }
+.workspace { display: flex; flex-direction: column; min-width: 0; }
+.toolbar { border-bottom: 1px solid var(--line); background: var(--surface); }
+.toolbar-inner, .page, .site-footer { width: 100%; max-width: 88rem; margin-inline: auto; padding-inline: var(--page-pad); }
+.toolbar-inner { display: flex; align-items: center; justify-content: space-between; gap: .65rem 1rem; padding-block: .75rem; }
+.scenario { font-size: .86rem; font-weight: 680; }
+.tools, .actions, .view-as { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; min-width: 0; }
+.view-as label { color: var(--muted); font-size: .84rem; font-weight: 620; }
+select, .button {
+  min-height: 44px;
+  max-width: 100%;
+  padding: .5rem .77rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 640;
+}
+select { cursor: pointer; }
+.button { display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; cursor: pointer; }
+.button:hover, select:hover { border-color: var(--accent); background: var(--success-bg); }
+.button:active { background: var(--accent-pressed); }
+.button--primary { color: var(--white); background: var(--accent); border-color: var(--accent); }
+.button--primary:hover, .button--primary:active { color: var(--white); background: var(--accent-hover); border-color: var(--accent-hover); }
+.button--quiet { background: transparent; border-color: transparent; color: var(--muted); }
+.button--danger { color: var(--danger); border-color: var(--danger); }
+.button--danger:hover { background: var(--danger-bg); border-color: var(--danger); }
+.page { flex: 1; padding-block: 2.15rem 2.8rem; }
+.page-head { margin-bottom: 1.65rem; }
+.eyebrow { margin-bottom: .55rem; color: var(--accent); font-weight: 670; font-size: .84rem; }
+.page-head p:last-child { max-width: 62ch; margin-top: .55rem; color: var(--muted); }
+.coverage {
+  display: grid;
+  grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+  gap: 1.25rem 2rem;
+  align-items: start;
+  padding: 1.5rem 1.6rem;
+  background: var(--warning-bg);
+  border: 1px solid var(--pink-line);
+  border-inline-start: 4px solid var(--chula-pink);
+  border-radius: var(--radius);
+}
+.coverage--clear { border-color: var(--line); border-inline-start-color: var(--accent); background: var(--success-bg); }
+.coverage h2 { font-size: 1.55rem; letter-spacing: -.035em; }
+.coverage p:not(.eyebrow) { margin-top: .65rem; color: var(--muted); }
+.coverage .button { margin-top: .95rem; }
+.coverage-list { list-style: none; padding: 0; }
+.coverage-list li + li { margin-top: .7rem; padding-top: .7rem; border-top: 1px solid var(--pink-line); }
+.coverage-list strong { display: block; }
+.coverage-list .meta { display: block; margin-top: .13rem; }
+.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 1.2rem 0 1.7rem; border-block: 1px solid var(--line); }
+.metric { display: flex; align-items: center; flex-direction: row-reverse; justify-content: flex-end; gap: .7rem; min-width: 0; padding: .68rem .9rem; }
+.metric + .metric { border-inline-start: 1px solid var(--line); }
+.metric dd, .display-number { font-variant-numeric: tabular-nums; font-size: 1.85rem; font-weight: 680; letter-spacing: -.04em; }
+.metric dt { color: var(--muted); font-size: .85rem; line-height: 1.3; }
+.split, .service-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.3rem; align-items: start; }
+.service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.stack { display: grid; gap: .85rem; }
+.panel, .schedule { min-width: 0; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); }
+.panel { padding: 1.15rem 1.25rem; }
+.panel-head { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: .5rem .8rem; margin-bottom: .7rem; }
+.panel .actions { margin-top: .85rem; }
+.panel > p + p { margin-top: .5rem; }
+.section-title { margin-bottom: .75rem; }
+.section-space { margin-top: 1.55rem; }
+.meta { font-size: .86rem; line-height: 1.43; color: var(--muted); }
+.compact-list, .agenda { padding: 0; list-style: none; }
+.agenda-item, .detail-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .55rem .9rem;
+  padding: .68rem 0;
+  border-top: 1px solid var(--line);
+}
+.agenda-item { grid-template-columns: 5.55rem minmax(0, 1fr) auto; }
+.agenda-name { font-weight: 650; line-height: 1.28; }
+.agenda-time { color: var(--accent); font-size: .79rem; font-weight: 670; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.member { display: grid; grid-template-columns: 2.15rem minmax(0, 1fr); align-items: center; gap: .65rem; padding: .54rem 0; border-top: 1px solid var(--line); }
+.initials { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 1px solid var(--science-sub-color); border-radius: 50%; font-size: .69rem; font-weight: 720; color: var(--accent); background: var(--success-bg); }
+.status { display: inline-flex; justify-self: start; max-width: 100%; align-items: center; gap: .38rem; padding: .19rem .44rem; border-radius: 3px; background: var(--soft-blue); color: var(--ink); font-size: .78rem; line-height: 1.3; font-weight: 670; }
+.status::before { content: ""; flex: 0 0 .35rem; width: .35rem; height: .35rem; border-radius: 50%; background: currentColor; }
+.status--warning { background: var(--warning-bg); color: var(--warning); }
+.status--success { background: var(--success-bg); color: var(--success); }
+.status--danger { background: var(--danger-bg); color: var(--danger); }
+.notice { margin-top: .9rem; padding: .7rem .8rem; border-inline-start: 2px solid var(--science-sub-color); background: var(--success-bg); color: var(--ink); font-size: .91rem; }
+.notice--warning { border-color: var(--chula-pink); background: var(--warning-bg); color: var(--warning); }
+.notice--success { border-color: var(--accent); color: var(--success); }
+.reason-list { padding-inline-start: 1.7rem; }
+.policy { margin-top: 1.3rem; font-size: .86rem; color: var(--muted); }
+.schedule { padding: 1.2rem 1.4rem .8rem; }
+.timeline { padding-right: .5rem; font-variant-numeric: tabular-nums; }
+.timeline-axis, .timeline-row { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; gap: .65rem; }
+.timeline-axis { margin-bottom: .32rem; }
+.timeline-ticks { position: relative; height: 1.2rem; grid-column: 2; color: var(--muted); font-size: .74rem; }
+.timeline-ticks span { position: absolute; transform: translateX(-50%); }
+.timeline-row { min-height: 4rem; border-top: 1px solid var(--line); }
+.timeline-person { font-size: .86rem; font-weight: 670; }
+.timeline-lane { position: relative; min-width: 0; height: 4rem; }
+.tick-line { position: absolute; inset-block: 0; left: var(--position); border-left: 1px solid var(--line); }
+.slot {
+  position: absolute;
+  top: .44rem;
+  bottom: .44rem;
+  left: var(--position);
+  width: var(--length);
+  overflow: hidden;
+  padding: .22rem .28rem;
+  border: 1px solid var(--science-sub-color);
+  border-radius: 3px;
+  background: var(--success-bg);
+  color: var(--ink);
+  font-size: .75rem;
+  line-height: 1.2;
+  font-weight: 620;
+}
+.slot time { display: block; font-size: .68rem; }
+.slot--work { background: var(--white); border-color: var(--control-border); }
+.slot--gap { background: var(--danger-bg); border: 1px dashed var(--danger); color: var(--danger); }
+.slot--rest { background: var(--warning-bg); border-color: var(--chula-pink); color: var(--warning); }
+.calendar-list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.conflict { border-inline-start: 3px solid var(--chula-pink); }
+.hours { display: grid; grid-template-columns: minmax(4.5rem, .7fr) minmax(0, 1fr) auto; align-items: center; gap: .65rem; margin-top: .65rem; }
+.hours dd { font-size: .85rem; font-weight: 680; font-variant-numeric: tabular-nums; }
+.hours dt { font-size: .89rem; }
+.meter { height: .45rem; background: var(--soft-blue); border-radius: 2px; overflow: hidden; }
+.meter span { display: block; width: var(--amount); height: 100%; background: var(--accent); }
+.filters { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.filter[aria-pressed="true"] { background: var(--success-bg); border-color: var(--accent); color: var(--accent); }
+.service-details { display: grid; gap: .3rem; margin-top: .75rem; color: var(--muted); font-size: .85rem; }
+.service-details div { display: grid; grid-template-columns: 5.45rem minmax(0, 1fr); gap: .65rem; }
+.service-details dt, .check-in legend { font-weight: 670; color: var(--ink); }
+.check-in { min-width: 0; margin: .85rem 0 0; padding: 0; border: 0; }
+.check-in legend { padding: 0; margin-bottom: .35rem; font-size: .86rem; }
+.choices { display: flex; flex-wrap: wrap; gap: .4rem; }
+.choice { position: relative; cursor: pointer; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice span { display: flex; align-items: center; min-height: 44px; padding: .45rem .75rem; background: var(--surface); border: 1px solid var(--control-border); border-radius: var(--radius); font-size: .87rem; }
+.choice:hover span, .choice input:checked + span { background: var(--success-bg); color: var(--accent); border-color: var(--accent); }
+.choice input:checked + span { font-weight: 660; }
+.choice input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 3px; }
+.site-footer { display: flex; justify-content: space-between; gap: .35rem 1rem; flex-wrap: wrap; padding-block: .9rem 1.1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .81rem; }
+.toast {
+  position: fixed;
+  z-index: 2;
+  inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto;
+  max-width: min(27rem, calc(100vw - 2rem));
+  padding: .72rem 1rem;
+  border-radius: var(--radius);
+  background: var(--rail);
+  color: var(--white);
+  font-size: .9rem;
+  pointer-events: none;
+}
+.toast:empty { padding: 0; }
+dialog { max-width: min(26rem, calc(100% - 2rem)); padding: 1.25rem; border: 1px solid var(--control-border); border-radius: var(--radius); color: var(--ink); background: var(--surface); overscroll-behavior: contain; }
+dialog::backdrop { background: rgb(28 49 119 / 55%); }
+dialog p { margin: .65rem 0 1rem; color: var(--muted); }
+@media (min-width: 811px) {
+  .rail { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: auto; }
+}
+@media (max-width: 1070px) {
+  .toolbar-inner { align-items: flex-start; flex-direction: column; }
+  .agenda-item { grid-template-columns: 5.25rem minmax(0, 1fr); }
+  .agenda-item .status { grid-column: 2; }
+}
+@media (max-width: 810px) {
+  .app { grid-template-columns: 1fr; }
+  .rail { padding: max(1rem, env(safe-area-inset-top)) var(--page-pad) .65rem; }
+  .brand { margin: 0 0 .55rem; padding: 0; }
+  .brand-name { max-inline-size: none; font-size: 1.26rem; }
+  .brand-meta { margin-top: .15rem; }
+  .rail-note, .nav-label { display: none; }
+  .rail nav { display: flex; flex-wrap: wrap; gap: .2rem .35rem; }
+  .nav-group, .nav-group ul, .nav-group li { display: contents; }
+  .nav-link { min-height: 44px; font-size: .86rem; padding-inline: .45rem; }
+  .toolbar-inner { flex-direction: row; align-items: center; }
+}
+@media (max-width: 1000px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .timeline, .calendar-caption { display: none; }
+  .calendar-list { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
+}
+@media (max-width: 720px) {
+  .service-grid, .coverage { grid-template-columns: minmax(0, 1fr); }
+  .coverage { gap: 1rem; padding: 1.1rem 1.05rem; }
+  .coverage-list { border-top: 1px solid var(--pink-line); padding-top: .75rem; }
+  .schedule { padding: 1rem; }
+}
+@media (max-width: 530px) {
+  .page { padding-block: 1.45rem 2rem; }
+  h1 { font-size: 2rem; }
+  .toolbar-inner { display: block; padding-block: .55rem; }
+  .scenario { margin-bottom: .25rem; }
+  .toolbar .tools { gap: .25rem .4rem; }
+  .tools .button { padding-inline: .42rem; }
+  .metrics { margin-block: 1rem 1.3rem; }
+  .metric { flex-direction: column-reverse; align-items: flex-start; justify-content: flex-end; gap: 0; padding: .55rem .45rem .65rem; }
+  .metric dt { font-size: .77rem; }
+  .metric dd { font-size: 1.6rem; }
+  .panel { padding: .95rem; }
+}
+@media (max-width: 355px) {
+  .agenda-item { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
+  .agenda-item .status { grid-column: auto; }
+}
+@media print {
+  :root { background: var(--white); color: var(--ink); }
+  .app { display: block; }
+  .rail, .toolbar, .skip-link, .toast, dialog, .no-print { display: none !important; }
+  .page, .site-footer { padding: 0; }
+  .page { display: block; }
+  .panel, .schedule, .coverage { break-inside: avoid; }
+  .timeline { display: none; }
+  .calendar-list { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
+  .calendar-caption { display: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <span class="brand-name" translate="no">Care Without Barriers</span>
+      <span class="brand-meta">2050 · GATI 11, Group 5</span>
+    </div>
+    <nav aria-label="Care workspace">
+      <div class="nav-group">
+        <p class="nav-label">Plan</p>
+        <ul>
+          <li><a class="nav-link" href="#dash">Family Dashboard</a></li>
+          <li><a class="nav-link" href="#calendar">Smart Calendar</a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-label">Connect</p>
+        <ul>
+          <li><a class="nav-link" href="#circle">Care Circle</a></li>
+          <li><a class="nav-link" href="#services">Find Care</a></li>
+        </ul>
+      </div>
+      <div class="nav-group">
+        <p class="nav-label">Support</p>
+        <ul><li><a class="nav-link" href="#wellbeing">My Wellbeing</a></li></ul>
+      </div>
+    </nav>
+    <p class="rail-note">A Future Home Hospital prototype for family caregivers.</p>
+  </aside>
+  <div class="workspace">
+    <header class="toolbar">
+      <div class="toolbar-inner">
+        <p class="scenario">MM’s Family · Tuesday Demo</p>
+        <div class="tools">
+          <div class="view-as">
+            <label for="role">View as</label>
+            <select id="role" name="role">
+              <option value="MM">MM (organizer)</option>
+              <option value="noi">Aunt Noi (backup)</option>
+              <option value="pim">Nurse Pim (home care)</option>
+            </select>
+          </div>
+          <button class="button button--quiet" data-a="print">Print View</button>
+          <button class="button button--quiet" data-a="open-reset">Reset Demo</button>
+        </div>
+      </div>
+    </header>
+    <main class="page" id="main-content" tabindex="-1">
+      <div id="page"><noscript><p>Enable JavaScript to use the interactive demo.</p></noscript></div>
+    </main>
+    <footer class="site-footer">
+      <span>Fictional data · Caregiver replies and provider confirmations are simulated.</span>
+      <span>Concept prototype</span>
+    </footer>
+  </div>
+</div>
+<div class="toast" id="feedback" role="status" aria-atomic="true"></div>
+<dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-explanation">
+  <h2 id="reset-title">Reset the Tuesday Demo?</h2>
+  <p id="reset-explanation">This clears the requests, check-in answers, and rest time saved in this browser.</p>
+  <form class="actions" method="dialog">
+    <button class="button" value="cancel">Keep Progress</button>
+    <button class="button button--danger" type="button" data-a="reset">Reset Demo</button>
+  </form>
+</dialog>
+<script>
+(() => {
+'use strict';
+
+const KEY = 'cwb2050';
+const H = {
+  MM: {n: 'MM', busy: [[540, 660]], ok: ['escort', 'supervision']},
+  HU: {n: 'Husband', busy: [[540, 720]], ok: ['escort', 'supervision']},
+  noi: {n: 'Aunt Noi', busy: [], av: [480, 840], ok: ['escort', 'supervision'], note: 'Relative, available 08:00–14:00'},
+  pim: {n: 'Nurse Pim', busy: [], av: [600, 720], ok: ['supervision'], note: 'Home-care professional, available 10:00–12:00 for supervision'}
+};
+const CAND = ['noi', 'pim'];
+const SV = [
+  {
+    id: 'tele', cat: 'Teleconsultation', n: 'Clinic Remote Follow-Up',
+    d: 'A routine follow-up by video at 14:00, subject to clinician approval.',
+    ev: 'e2', loc: 'Remote', acc: 'Video, with family assistance if needed', elig: 'Provider assesses suitability'
+  },
+  {
+    id: 'nurse', cat: 'Home nursing', n: 'Home Nursing Visit',
+    d: 'A professional home visit for supervision.',
+    ev: 'e3', loc: 'At home', acc: 'Home visit', elig: 'Provider confirms availability'
+  },
+  {
+    id: 'trans', cat: 'Transport', n: 'Accessible Transport to the Clinic',
+    d: 'A wheelchair-accessible ride. An escort is still needed unless the provider confirms otherwise.',
+    ev: 'e2', loc: 'Door to clinic', acc: 'Accessible vehicle', elig: 'Subject to driver availability'
+  },
+  {
+    id: 'comm', cat: 'Caregiver support', n: 'Community Companion Call',
+    d: 'A peer conversation and information about respite for primary caregivers.',
+    ev: null, loc: 'Phone or online', acc: 'Phone option available', elig: 'Open to all caregivers'
+  }
+];
+
+function seed() {
+  return {
+    view: 'dash', role: 'MM', rest: false, ci: {}, svc: 'All', req: [], sr: {},
+    ev: [
+      {id: 'e1', who: 'MM', t: 'Work meeting', s: 540, e: 660, k: 'work', h: 'MM'},
+      {id: 'e2', who: 'Grandma', t: 'Hospital follow-up', s: 600, e: 660, k: 'med', need: 'escort', fx: 'Fixed unless provider approves a change'},
+      {id: 'e3', who: 'Grandpa', t: 'Home supervision', s: 630, e: 690, k: 'home', need: 'supervision', fx: 'Bedridden, ongoing care'},
+      {id: 'e4', who: 'Husband', t: 'At work', s: 540, e: 720, k: 'work', h: 'HU'}
+    ]
+  };
+}
+
+let S;
+try {
+  S = JSON.parse(localStorage.getItem(KEY)) || seed();
+} catch {
+  S = seed();
+}
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(S));
+  } catch {
+    // The demo still runs when the browser blocks storage.
+  }
+}
+
+const f = minutes => String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+const rg = event => f(event.s) + '–' + f(event.e);
+const ov = (a, b) => a.s < b.e && b.s < a.e;
+const E = id => S.ev.find(event => event.id === id);
+const reqOf = id => S.req.filter(request => request.ev === id);
+const acc = id => reqOf(id).find(request => request.st === 'accepted');
+const who = event => acc(event.id)?.h || 'MM';
+const cares = () => S.ev.filter(event => event.need);
+
+function problems() {
+  const gaps = [];
+  const tasks = cares();
+  for (const event of tasks) {
+    const helper = who(event);
+    const person = H[helper];
+    const reasons = [];
+    for (const [start, end] of person.busy) {
+      if (ov(event, {s: start, e: end})) reasons.push(person.n + ' is busy ' + f(start) + '–' + f(end));
+    }
+    if (person.av && (event.s < person.av[0] || event.e > person.av[1])) {
+      reasons.push(person.n + ' is outside stated availability');
+    }
+    for (const other of tasks) {
+      if (other !== event && who(other) === helper && ov(event, other)) {
+        reasons.push(person.n + ' is also covering ' + other.who + ' (' + rg(other) + ')');
+      }
+    }
+    if (!person.ok.includes(event.need)) reasons.push(person.n + ' is not eligible for ' + event.need);
+    if (reasons.length) {
+      gaps.push({
+        e: event,
+        h: helper,
+        r: reasons,
+        pend: reqOf(event.id).filter(request => request.st === 'requested')
+      });
+    }
+  }
+  return gaps;
+}
+function cands(event) {
+  return CAND.map(id => {
+    const person = H[id];
+    const reasons = [];
+    if (!person.ok.includes(event.need)) reasons.push('not eligible for ' + event.need);
+    if (person.av && (event.s < person.av[0] || event.e > person.av[1])) reasons.push('outside availability');
+    for (const other of cares()) {
+      if (other !== event && who(other) === id && ov(event, other)) reasons.push('already covering ' + other.who);
+    }
+    return {
+      c: id,
+      ok: !reasons.length,
+      why: reasons.length ? 'Not suggested: ' + reasons.join(', ') : person.note
+    };
+  }).sort((a, b) => b.ok - a.ok);
+}
+
+const page = document.getElementById('page');
+const roleSelect = document.getElementById('role');
+const resetDialog = document.getElementById('reset-dialog');
+const esc = value => String(value).replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+const timeRange = event => `<time datetime="${f(event.s)}">${f(event.s)}</time>–<time datetime="${f(event.e)}">${f(event.e)}</time>`;
+const taskName = task => task.need === 'escort' ? 'Escort to the clinic' : 'Home supervision';
+const badge = (text, tone = '') => `<span class="status${tone ? ' status--' + tone : ''}">${esc(text)}</span>`;
+const navTo = (view, label, primary = false) => `<a class="button${primary ? ' button--primary' : ''}" href="#${view}">${label}</a>`;
+
+function pageHeading(section, title, summary) {
+  return `<header class="page-head">
+    <p class="eyebrow">${section}</p>
+    <h1 tabindex="-1">${esc(title)}</h1>
+    <p>${summary}</p>
+  </header>`;
+}
+
+function eventStatus(event, gaps) {
+  if (!event.need) return badge(event.k === 'rest' ? 'Rest reserved' : 'Scheduled');
+  const gap = gaps.find(item => item.e === event);
+  if (!gap) return badge('Covered · ' + H[who(event)].n, 'success');
+  return gap.pend.length ? badge('Request pending', 'warning') : badge('Needs caregiver', 'danger');
+}
+
+function agenda(events, gaps) {
+  return `<ul class="agenda">${events.map(event => `
+    <li class="agenda-item">
+      <span class="agenda-time">${timeRange(event)}</span>
+      <div>
+        <div class="agenda-name">${esc(event.t)}</div>
+        <p class="meta">${esc(event.who)}${event.need ? ' · ' + taskName(event) : ''}</p>
+      </div>
+      ${eventStatus(event, gaps)}
+    </li>`).join('')}</ul>`;
+}
+
+function dashboard() {
+  const gaps = problems();
+  const pending = S.req.filter(request => request.st === 'requested').length;
+  const events = [...S.ev].sort((a, b) => a.s - b.s);
+  const household = [
+    ['MM', 'MM, 45', 'Primary caregiver'],
+    ['GM', 'Grandma, 75', 'Diabetes and hypertension follow-ups'],
+    ['GP', 'Grandpa, 75', 'Needs ongoing home supervision'],
+    ['HU', 'Husband, 45', 'Working today'],
+    ['SO', 'Son, 15', 'In school']
+  ];
+
+  return pageHeading('Tuesday · Family dashboard', 'Today’s Care Plan', 'Check who needs care, who can help, and what still needs a decision.') + `
+    <section class="coverage${gaps.length ? '' : ' coverage--clear'}" aria-labelledby="coverage-title">
+      <div>
+        <p class="eyebrow">Care coverage</p>
+        <h2 id="coverage-title">${gaps.length ? gaps.length + (gaps.length === 1 ? ' task needs a caregiver' : ' tasks need a caregiver') : 'All essential care is covered'}</h2>
+        <p>${gaps.length ? 'Coverage is confirmed once an eligible caregiver accepts and is available.' : 'Each essential task has accepted, conflict-free coverage.'}</p>
+        ${navTo('calendar', gaps.length ? 'Review Coverage' : 'Open Calendar', true)}
+      </div>
+      ${gaps.length ? `<ul class="coverage-list">${gaps.map(({e, pend, r}) => `
+        <li>
+          <strong>${esc(e.who)} · ${esc(e.t)}</strong>
+          <span class="meta">${timeRange(e)} · ${pend.length ? 'Awaiting ' + esc(pend.map(item => H[item.h].n).join(', ')) : esc(r[0])}</span>
+        </li>`).join('')}</ul>` : ''}
+    </section>
+    <dl class="metrics" aria-label="Day at a glance">
+      <div class="metric"><dt>Scheduled activities</dt><dd>${events.length}</dd></div>
+      <div class="metric"><dt>Care requests awaiting reply</dt><dd>${pending}</dd></div>
+      <div class="metric"><dt>Protected rest</dt><dd>${S.rest ? '30 min' : '0 min'}</dd></div>
+    </dl>
+    <div class="split">
+      <section class="panel" aria-labelledby="agenda-title">
+        <div class="panel-head"><h2 id="agenda-title">Today’s Agenda</h2><span class="meta">Thailand time</span></div>
+        ${agenda(events, gaps)}
+        <div class="actions no-print">${navTo('circle', 'Find a Caregiver')}${navTo('services', 'Find a Service')}</div>
+      </section>
+      <section class="panel" aria-labelledby="household-title">
+        <div class="panel-head"><h2 id="household-title">Household</h2></div>
+        <ul class="compact-list">${household.map(([initials, name, description]) => `
+          <li class="member"><span class="initials" aria-hidden="true">${initials}</span>
+            <div><strong>${name}</strong><p class="meta">${description}</p></div>
+          </li>`).join('')}</ul>
+      </section>
+    </div>
+    <p class="policy">The organizer decides how to proceed. Caregivers respond to requests, providers confirm availability, and clinicians make clinical decisions.</p>`;
+}
+
+function calendar() {
+  const gaps = problems();
+  const events = [...S.ev];
+  if (S.rest) events.push({who: 'MM', t: 'Rest break', s: 900, e: 930, k: 'rest'});
+  events.sort((a, b) => a.s - b.s);
+  const marks = [480, 600, 720, 840, 960];
+  const position = minute => (minute - 480) / 4.8 + '%';
+  const lines = marks.map(mark => `<span class="tick-line" style="--position:${position(mark)}"></span>`).join('');
+  const rows = ['MM', 'Grandma', 'Grandpa', 'Husband'].map(person => `
+    <div class="timeline-row">
+      <strong class="timeline-person">${person}</strong>
+      <div class="timeline-lane">${lines}${events.filter(event => event.who === person).map(event => {
+        const uncovered = gaps.some(gap => gap.e === event);
+        const tone = uncovered ? 'gap' : event.k;
+        return `<div class="slot slot--${tone}" style="--position:${position(event.s)};--length:${(event.e - event.s) / 4.8}%"
+            title="${esc(event.t)} · ${rg(event)}${uncovered ? ' · Needs coverage' : ''}">
+          ${uncovered ? '! ' : ''}${esc(event.t)}<time>${f(event.s)}</time>
+        </div>`;
+      }).join('')}</div>
+    </div>`).join('');
+
+  return pageHeading('Plan', 'Smart Care Calendar', 'See when care overlaps with work and which tasks still need confirmed help.') + `
+    <section class="schedule" aria-labelledby="schedule-title">
+      <div class="panel-head"><h2 id="schedule-title">Tuesday Schedule</h2><span class="meta">Thailand time</span></div>
+      <div class="timeline" aria-hidden="true">
+        <div class="timeline-axis"><div class="timeline-ticks">
+          ${marks.map(mark => `<span style="left:${position(mark)}">${f(mark)}</span>`).join('')}
+        </div></div>
+        ${rows}
+      </div>
+      <p class="calendar-caption meta" aria-hidden="true">A dashed outline and ! mark tasks that need coverage.</p>
+      <div class="calendar-list">${agenda(events, gaps)}</div>
+    </section>
+    <section class="section-space" aria-labelledby="gaps-title">
+      <h2 id="gaps-title" class="section-title">Coverage Gaps${gaps.length ? ' (' + gaps.length + ')' : ''}</h2>
+      <div class="stack">${gaps.length ? gaps.map(({e, r, pend}) => `
+        <article class="panel conflict">
+          <div class="panel-head"><h3>${esc(e.who)} · ${esc(e.t)}</h3>${pend.length ? badge('Request pending', 'warning') : badge('Needs caregiver', 'danger')}</div>
+          <p class="meta">${timeRange(e)} · ${taskName(e)}</p>
+          <ul class="notice notice--warning reason-list">${r.map(reason => `<li>${esc(reason)}</li>`).join('')}</ul>
+          <div class="actions no-print">${navTo('circle', 'Find a Caregiver', true)}${navTo('services', 'See Care Services')}</div>
+        </article>`).join('') : `<div class="panel"><p>Every essential care task has confirmed, conflict-free coverage.</p></div>`}</div>
+    </section>
+    <p class="policy">A pending reply leaves the task uncovered. The calendar changes only after a person confirms.</p>`;
+}
+
+const requestTones = {requested: 'warning', accepted: 'success', declined: 'danger'};
+const requestNames = {requested: 'Awaiting reply', accepted: 'Accepted', declined: 'Declined'};
+const requestStatus = request => badge(requestNames[request.st], requestTones[request.st]);
+
+function caregiverView() {
+  const requests = S.req.filter(request => request.h === S.role);
+  return pageHeading('Connect · Care circle', H[S.role].n + '’s Requests', 'Review the care task and time before replying as this caregiver.') +
+    `<div class="stack">${requests.length ? requests.map(request => {
+      const event = E(request.ev);
+      return `<article class="panel" data-record="${esc(request.id)}">
+        <div class="panel-head"><h2 tabindex="-1">${esc(event.who)} · ${esc(event.t)}</h2>${requestStatus(request)}</div>
+        <p class="meta">${timeRange(event)} · ${taskName(event)}</p>
+        ${request.st === 'requested' ? `<div class="actions no-print">
+          <button class="button button--primary" data-a="acc" data-id="${esc(request.id)}">Accept Request</button>
+          <button class="button button--danger" data-a="dec" data-id="${esc(request.id)}">Decline</button>
+        </div>` : ''}
+      </article>`;
+    }).join('') : `<div class="panel"><h2>No Requests Yet</h2><p class="meta">Switch to MM in the “View as” menu to send a care request.</p></div>`}</div>`;
+}
+
+function circle() {
+  if (S.role !== 'MM') return caregiverView();
+  const tasks = cares();
+  const gaps = problems();
+  const hours = id => tasks.filter(task => who(task) === id).reduce((sum, task) => sum + (task.e - task.s) / 60, 0);
+  const hourRows = ['MM', 'HU', 'noi', 'pim'].map(id => ({name: H[id].n, value: hours(id)}));
+  const longest = Math.max(1, ...hourRows.map(row => row.value));
+  return pageHeading('Connect', 'Care Circle', 'Find someone who can help and follow each request until they reply.') + `
+    <div class="split">
+      <section class="stack" aria-label="Care assignments">
+        ${tasks.length ? tasks.map(task => {
+          const requests = reqOf(task.id);
+          return `<article class="panel" data-record="${esc(task.id)}">
+            <div class="panel-head"><h2 tabindex="-1">${esc(task.who)} · ${esc(task.t)}</h2>${eventStatus(task, gaps)}</div>
+            <p class="meta">${timeRange(task)} · ${taskName(task)}</p>
+            <p class="meta">${acc(task.id) ? 'Assigned to ' : 'Currently with ' }<strong>${H[who(task)].n}</strong>${acc(task.id) ? '' : ' (unconfirmed)'}</p>
+            <ul class="compact-list section-space">${cands(task).map(candidate => {
+              const caregiver = H[candidate.c];
+              const request = requests.find(item => item.h === candidate.c);
+              return `<li class="detail-row">
+                <div><strong>${caregiver.n}</strong><p class="meta">${esc(candidate.why)}</p></div>
+                ${request ? requestStatus(request) : `<button class="button no-print" data-a="ask" data-e="${esc(task.id)}" data-h="${candidate.c}"
+                  aria-label="Request help from ${caregiver.n} for ${esc(task.who)}’s ${esc(task.t)}">Request Help</button>`}
+              </li>`;
+            }).join('')}</ul>
+          </article>`;
+        }).join('') : '<div class="panel"><p>No tasks need a caregiver today.</p></div>'}
+      </section>
+      <section class="panel" aria-labelledby="hours-title">
+        <div class="panel-head"><h2 id="hours-title">Scheduled Care Hours</h2></div>
+        <p class="meta">Totals include tasks currently assigned to MM, even where help is still unconfirmed.</p>
+        <dl>${hourRows.map(({name, value}) => `<div class="hours">
+          <dt>${name}</dt><dd class="meter" aria-hidden="true"><span style="--amount:${value / longest * 100}%"></span></dd><dd>${value} h</dd>
+        </div>`).join('')}</dl>
+        <p class="notice no-print">Use “View as” to reply as Aunt Noi or Nurse Pim.</p>
+      </section>
+    </div>`;
+}
+
+function services() {
+  const categories = ['All', ...new Set(SV.map(service => service.cat))];
+  const shown = SV.filter(service => S.svc === 'All' || S.svc === service.cat);
+  return pageHeading('Connect', 'Help & Care Services', 'Explore sample services and see what changes when a provider confirms a request in the demo.') + `
+    <div class="filters no-print" role="group" aria-label="Filter by service type">${categories.map(category => `
+      <button class="button filter" aria-pressed="${S.svc === category}" data-a="flt" data-c="${category}">${category}</button>`).join('')}</div>
+    <div class="service-grid">${shown.map(service => {
+      const state = S.sr[service.id];
+      return `<article class="panel" data-record="${service.id}">
+        <div class="panel-head"><h2 tabindex="-1">${service.n}</h2></div>
+        <p>${service.d}</p>
+        <dl class="service-details">
+          <div><dt>Location</dt><dd>${service.loc}</dd></div>
+          <div><dt>Access</dt><dd>${service.acc}</dd></div>
+          <div><dt>Eligibility</dt><dd>${service.elig}</dd></div>
+        </dl>
+        <div class="actions">
+          ${!state ? `<button class="button button--primary no-print" data-a="sreq" data-id="${service.id}">Send Demo Request</button>` :
+            state === 'pending' ? `${badge('Provider reply pending', 'warning')}
+              <button class="button no-print" data-a="sok" data-id="${service.id}">Simulate Confirmation</button>` :
+              badge('Confirmed in demo', 'success')}
+        </div>
+      </article>`;
+    }).join('')}</div>
+    <p class="policy">Providers decide whether a service is available or suitable. A clinician decides if an appointment can be replaced by remote care.</p>`;
+}
+
+function wellbeing() {
+  const hours = cares().filter(event => who(event) === 'MM').reduce((sum, event) => sum + (event.e - event.s) / 60, 0);
+  const gap = problems().some(problem => problem.h === 'MM');
+  const choices = {Sleep: ['Poor', 'OK', 'Good'], Energy: ['Low', 'Medium', 'High'], Stress: ['Low', 'Medium', 'High']};
+  return pageHeading('Support', 'MM’s Wellbeing', 'Make room for a break and check how the day feels.') + `
+    <div class="split">
+      <section class="panel" data-record="rest">
+        <div class="panel-head"><h2 tabindex="-1">Care Workload</h2></div>
+        <p class="display-number">${hours} h</p><p class="meta">Scheduled care currently assigned to MM.</p>
+        <p class="notice notice--${S.rest ? 'success' : 'warning'}">
+          ${S.rest ? 'Rest reserved, 15:00–15:30.' : 'No rest time reserved today.'}
+          ${gap && S.rest ? ' Confirm help for the outstanding care tasks before relying on this break.' : ''}
+        </p>
+        <div class="actions no-print">
+          <button class="button${S.rest ? '' : ' button--primary'}" data-a="rest">${S.rest ? 'Remove Rest Block' : 'Reserve 30 Minutes'}</button>
+          ${navTo('circle', 'Ask for Help')}
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="check-in">
+        <div class="panel-head"><h2 id="check-in">Optional Check-In</h2></div>
+        <p class="meta">Responses are saved in this browser.</p>
+        ${Object.entries(choices).map(([label, options]) => `<fieldset class="check-in">
+          <legend>${label}</legend>
+          <div class="choices">${options.map(option => `<label class="choice">
+            <input type="radio" name="${label.toLowerCase()}" value="${option}" data-a="ci" data-k="${label}"${S.ci[label] === option ? ' checked' : ''}>
+            <span>${option}</span>
+          </label>`).join('')}</div>
+        </fieldset>`).join('')}
+        ${S.ci.Stress === 'High' || S.ci.Energy === 'Low' ? '<p class="notice notice--warning">Consider asking the Care Circle to share a task.</p>' : ''}
+      </section>
+    </div>`;
+}
+
+const views = {
+  dash: dashboard,
+  calendar,
+  circle,
+  services,
+  wellbeing
+};
+const viewFromHash = () => {
+  const route = window.location.hash.slice(1);
+  return Object.hasOwn(views, route) ? route : null;
+};
+
+function bringViewIntoFocus() {
+  page.querySelector('h1').focus({preventScroll: true});
+  window.scrollTo(0, 0);
+}
+
+function render(focusView = false) {
+  const active = document.activeElement;
+  const oldRecord = page.contains(active) && active.closest('[data-record]');
+  const oldAction = page.contains(active) && active.dataset.a && active;
+  for (const link of document.querySelectorAll('.nav-link')) {
+    if (link.hash === '#' + S.view) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  roleSelect.value = S.role;
+  page.innerHTML = views[S.view]();
+  document.title = page.querySelector('h1').textContent + ' | Care Without Barriers 2050';
+  save();
+
+  if (focusView) {
+    bringViewIntoFocus();
+  } else if (oldAction) {
+    const equivalent = Array.from(page.querySelectorAll('[data-a]')).find(control =>
+      Object.entries(oldAction.dataset).every(([name, value]) => control.dataset[name] === value) &&
+      (control.type !== 'radio' || control.value === oldAction.value)
+    );
+    const record = oldRecord && Array.from(page.querySelectorAll('[data-record]')).find(
+      item => item.dataset.record === oldRecord.dataset.record
+    );
+    (equivalent || record?.querySelector('[tabindex="-1"]') || page.querySelector('h1')).focus({preventScroll: true});
+  }
+}
+
+function navigate(view, focusView = true) {
+  if (window.location.hash !== '#' + view) history.pushState(null, '', '#' + view);
+  S.view = view;
+  render(focusView);
+}
+
+const toast = document.getElementById('feedback');
+let feedbackTimer;
+function announce(message) {
+  toast.textContent = message;
+  clearTimeout(feedbackTimer);
+  feedbackTimer = setTimeout(() => { toast.textContent = ''; }, 5000);
+}
+
+function addRequest(event, caregiver, state) {
+  S.req.push({id: 'q' + Date.now() + '-' + S.req.length, ev: event, h: caregiver, st: state});
+}
+
+function runAction(action, data) {
+  switch (action) {
+    case 'open-reset':
+      resetDialog.showModal();
+      return;
+    case 'reset':
+      resetDialog.close();
+      S = seed();
+      navigate('dash');
+      announce('The Tuesday demo was reset.');
+      return;
+    case 'print':
+      window.print();
+      return;
+    case 'ask':
+      if (!S.req.some(request => request.ev === data.e && request.h === data.h && request.st !== 'declined')) {
+        addRequest(data.e, data.h, 'requested');
+        announce('Request sent in the demo. Coverage remains open until it is accepted.');
+      }
+      break;
+    case 'acc': {
+      const request = S.req.find(item => item.id === data.id);
+      request.st = 'accepted';
+      const gap = problems().find(item => item.e === E(request.ev));
+      announce(gap ? 'Request accepted. A conflict remains: ' + gap.r[0] + '.' : 'Request accepted. Coverage confirmed.');
+      break;
+    }
+    case 'dec':
+      S.req.find(item => item.id === data.id).st = 'declined';
+      announce('Request declined. This task stays uncovered.');
+      break;
+    case 'flt':
+      S.svc = data.c;
+      break;
+    case 'sreq':
+      S.sr[data.id] = 'pending';
+      announce('Demo request sent. The provider’s reply is pending.');
+      break;
+    case 'sok': {
+      S.sr[data.id] = 'confirmed';
+      const service = SV.find(item => item.id === data.id);
+      const event = service.ev && E(service.ev);
+      if (service.id === 'tele') {
+        Object.assign(event, {s: 840, e: 870, need: null, mode: 'Remote follow-up (provider approved, demo)', t: 'Remote follow-up'});
+      }
+      if (service.id === 'nurse') addRequest('e3', 'pim', 'accepted');
+      announce(service.id === 'tele' || service.id === 'nurse'
+        ? 'Provider confirmation simulated. The calendar has been updated.'
+        : 'Provider confirmation simulated.');
+      break;
+    }
+    case 'rest':
+      S.rest = !S.rest;
+      announce(S.rest ? 'Rest reserved from 15:00 to 15:30.' : 'The rest block was removed.');
+      break;
+  }
+  render();
+}
+
+document.addEventListener('click', event => {
+  const anchor = event.target.closest('a[href^="#"]');
+  if (anchor && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && !event.defaultPrevented) {
+    const target = anchor.hash.slice(1);
+    if (Object.hasOwn(views, target)) {
+      event.preventDefault();
+      navigate(target);
+    } else if (target === 'main-content') {
+      event.preventDefault();
+      page.focus();
+    }
+  }
+  const control = event.target.closest('button[data-a]');
+  if (control) runAction(control.dataset.a, control.dataset);
+});
+
+roleSelect.addEventListener('change', event => {
+  S.role = event.target.value;
+  if (S.role !== 'MM') navigate('circle', false);
+  else render();
+  announce('Viewing as ' + H[S.role].n + '.');
+});
+page.addEventListener('change', event => {
+  if (event.target.dataset.a === 'ci') {
+    S.ci[event.target.dataset.k] = event.target.value;
+    render();
+  }
+});
+window.addEventListener('hashchange', () => {
+  const view = viewFromHash();
+  if (view && view !== S.view) {
+    S.view = view;
+    render(true);
+  }
+});
+S.view = viewFromHash() || (Object.hasOwn(views, S.view) ? S.view : 'dash');
+history.replaceState(null, '', '#' + S.view);
+render();
+})();
+</script>
+</body>
+</html>
