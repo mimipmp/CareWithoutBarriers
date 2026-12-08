@@ -153,6 +153,10 @@ select { cursor: pointer; }
 .metric dt { color: var(--muted); font-size: .85rem; line-height: 1.3; }
 .split, .service-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1.3rem; align-items: start; }
 .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.service-section + .service-section { margin-top: 2rem; }
+.service-section > h2 { margin-bottom: .3rem; }
+.service-section > .meta { margin-bottom: .9rem; }
+.service-grid h3 { overflow-wrap: anywhere; }
 .stack { display: grid; gap: .85rem; }
 .panel, .schedule { min-width: 0; border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); }
 .panel { padding: 1.15rem 1.25rem; }
@@ -393,6 +397,49 @@ const H = {
   pim: {n: 'Nurse Pim', busy: [], av: [600, 720], ok: ['supervision'], note: 'Home-care professional, available 10:00–12:00 for supervision'}
 };
 const CAND = ['noi', 'pim'];
+const SERVICE_CATEGORIES = ['All', 'Teleconsultation', 'Home care & nursing', 'Transport', 'Caregiver support'];
+const PROVIDER_RESOURCES = [
+  {
+    id: 'mordee', cat: 'Teleconsultation', n: 'MorDee (หมอดี)',
+    d: 'Consult doctors and specialists online through the MorDee app.',
+    url: 'https://mordeeapp.com/en/medical', lk: 'MorDee medical services'
+  },
+  {
+    id: 'bedee', cat: 'Teleconsultation', n: 'BeDee by BDMS',
+    d: 'Book an online video consultation with a doctor through the BeDee app.',
+    url: 'https://www.bedee.com/teleconsultation', lk: 'BeDee teleconsultation'
+  },
+  {
+    id: 'hah', cat: 'Home care & nursing', n: 'Health at Home',
+    d: 'Find an in-home caregiver to help an older adult or patient with daily activities and supervision.',
+    url: 'https://healthathome.in.th/', lk: 'Health at Home'
+  },
+  {
+    id: 'sami', cat: 'Home care & nursing', n: 'Samitivej Care Plus @ Home — Srinakarin',
+    d: 'Arrange home nursing visits for specific services such as wound care or blood collection.',
+    url: 'https://www.samitivejhospitals.com/th/page/samitivej-care-home-snh', lk: 'Samitivej Srinakarin home services'
+  },
+  {
+    id: 'welcab', cat: 'Transport', n: 'Welcab Together',
+    d: 'Rent a wheelchair van with a driver for planned hospital visits and other trips.',
+    url: 'https://welcabtogether.com/wheelchair-van/', lk: 'Welcab Together wheelchair van service'
+  },
+  {
+    id: 'sky', cat: 'Transport', n: 'SkyLife Welcab',
+    d: 'Arrange a vehicle with a driver and wheelchair lift for travel to a scheduled appointment.',
+    url: 'https://skylife.co.th/%E0%B8%A3%E0%B8%96-welcab/', lk: 'SkyLife Welcab service'
+  },
+  {
+    id: 'azt', cat: 'Caregiver support', n: 'Alzheimer\u2019s Disease and Related Disorders Association (สมาคมผู้ดูแลผู้ป่วยสมองเสื่อม)',
+    d: 'Find advice, resources, and support activities for families caring for someone with dementia.',
+    url: 'https://www.azthai.org/', lk: 'Association website'
+  },
+  {
+    id: 'tec', cat: 'Caregiver support', n: 'Thai Elderly Care \u2014 Department of Older Persons',
+    d: 'Explore an 18-hour online course on basic elder care for family caregivers and volunteers.',
+    url: 'https://thaielderlycare.dop.go.th/about', lk: 'Thai Elderly Care course information'
+  }
+];
 const SV = [
   {
     id: 'tele', cat: 'Teleconsultation', n: 'Clinic Remote Follow-Up',
@@ -400,7 +447,7 @@ const SV = [
     ev: 'e2', loc: 'Remote', acc: 'Video, with family assistance if needed', elig: 'Provider assesses suitability'
   },
   {
-    id: 'nurse', cat: 'Home nursing', n: 'Home Nursing Visit',
+    id: 'nurse', cat: 'Home care & nursing', n: 'Home Nursing Visit',
     d: 'A professional home visit for supervision.',
     ev: 'e3', loc: 'At home', acc: 'Home visit', elig: 'Provider confirms availability'
   },
@@ -690,30 +737,48 @@ function circle() {
 }
 
 function services() {
-  const categories = ['All', ...new Set(SV.map(service => service.cat))];
-  const shown = SV.filter(service => S.svc === 'All' || S.svc === service.cat);
-  return pageHeading('Connect', 'Help & Care Services', 'Explore sample services and see what changes when a provider confirms a request in the demo.') + `
-    <div class="filters no-print" role="group" aria-label="Filter by service type">${categories.map(category => `
-      <button class="button filter" aria-pressed="${S.svc === category}" data-a="flt" data-c="${category}">${category}</button>`).join('')}</div>
-    <div class="service-grid">${shown.map(service => {
-      const state = S.sr[service.id];
-      return `<article class="panel" data-record="${service.id}">
-        <div class="panel-head"><h2 tabindex="-1">${service.n}</h2></div>
-        <p>${service.d}</p>
-        <dl class="service-details">
-          <div><dt>Location</dt><dd>${service.loc}</dd></div>
-          <div><dt>Access</dt><dd>${service.acc}</dd></div>
-          <div><dt>Eligibility</dt><dd>${service.elig}</dd></div>
-        </dl>
-        <div class="actions">
-          ${!state ? `<button class="button button--primary no-print" data-a="sreq" data-id="${service.id}">Send Demo Request</button>` :
-            state === 'pending' ? `${badge('Provider reply pending', 'warning')}
-              <button class="button no-print" data-a="sok" data-id="${service.id}">Simulate Confirmation</button>` :
-              badge('Confirmed in demo', 'success')}
-        </div>
-      </article>`;
-    }).join('')}</div>
-    <p class="policy">Providers decide whether a service is available or suitable. A clinician decides if an appointment can be replaced by remote care.</p>`;
+  if (S.svc === 'Home nursing') S.svc = 'Home care & nursing';
+  if (!SERVICE_CATEGORIES.includes(S.svc)) S.svc = 'All';
+  const matchesCategory = ({cat}) => S.svc === 'All' || S.svc === cat;
+  return pageHeading('Connect', 'Help & Care Services', 'Browse care options in Thailand by service type.') + `
+    <div class="filters no-print" role="group" aria-label="Filter by service type" aria-controls="provider-resources demo-services">${SERVICE_CATEGORIES.map(category => `
+      <button class="button filter" aria-pressed="${S.svc === category}" data-a="flt" data-c="${esc(category)}">${esc(category)}</button>`).join('')}</div>
+    <section class="service-section" id="provider-resources" aria-labelledby="provider-resources-title">
+      <h2 id="provider-resources-title">Provider websites and resources</h2>
+      <p class="meta">Links open external websites in a new tab. Check availability and fees with the provider.</p>
+      <div class="service-grid">${PROVIDER_RESOURCES.filter(matchesCategory).map(resource => `
+        <article class="panel" data-record="${resource.id}">
+          <div class="panel-head"><h3>${esc(resource.n)}</h3></div>
+          <p>${esc(resource.d)}</p>
+          <div class="actions">
+            <a class="button" href="${esc(resource.url)}" target="_blank" rel="noopener noreferrer"
+              aria-label="Visit website for ${esc(resource.n)} (opens in a new tab)" title="${esc(resource.lk)}">Visit website</a>
+          </div>
+        </article>`).join('')}</div>
+    </section>
+    <section class="service-section" id="demo-services" aria-labelledby="demo-services-title">
+      <h2 id="demo-services-title">Tuesday demo services</h2>
+      <p class="meta">Requests and provider replies in this section are simulated.</p>
+      <div class="service-grid">${SV.filter(matchesCategory).map(service => {
+        const state = S.sr[service.id];
+        return `<article class="panel" data-record="${service.id}">
+          <div class="panel-head"><h3 tabindex="-1">${service.n}</h3></div>
+          <p>${service.d}</p>
+          <dl class="service-details">
+            <div><dt>Location</dt><dd>${service.loc}</dd></div>
+            <div><dt>Access</dt><dd>${service.acc}</dd></div>
+            <div><dt>Eligibility</dt><dd>${service.elig}</dd></div>
+          </dl>
+          <div class="actions">
+            ${!state ? `<button class="button button--primary no-print" data-a="sreq" data-id="${service.id}">Send Demo Request</button>` :
+              state === 'pending' ? `${badge('Provider reply pending', 'warning')}
+                <button class="button no-print" data-a="sok" data-id="${service.id}">Simulate Confirmation</button>` :
+                badge('Confirmed in demo', 'success')}
+          </div>
+        </article>`;
+      }).join('')}</div>
+      <p class="policy">Providers decide whether a service is available or suitable. A clinician decides if an appointment can be replaced by remote care.</p>
+    </section>`;
 }
 
 function wellbeing() {
