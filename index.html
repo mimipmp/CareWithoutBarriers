@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#1C3177">
 <meta name="description" content="Care Without Barriers 2050 is an interactive family care coordination prototype for GATI 11.">
 <title>Care Without Barriers 2050</title>
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
 <style>
 :root {
   color-scheme: light;
@@ -50,9 +51,10 @@ h2 { font-size: 1.22rem; letter-spacing: -.025em; }
 h3 { font-size: 1rem; letter-spacing: -.012em; }
 p { text-wrap: pretty; }
 a { color: inherit; }
-button, select { font: inherit; }
+button, select, input, textarea { font: inherit; }
 button, select, .button, .nav-link { touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[hidden] { display: none !important; }
 [tabindex="-1"] { scroll-margin-top: 1rem; }
 [tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 .skip-link {
@@ -87,14 +89,13 @@ button, select, .button, .nav-link { touch-action: manipulation; }
   align-items: center;
   min-height: 44px;
   padding: .5rem .65rem;
-  border-inline-start: 2px solid transparent;
-  border-radius: 0 4px 4px 0;
+  border-radius: var(--radius);
   color: var(--rail-muted);
   font-size: .91rem;
   text-decoration: none;
 }
 .nav-link:hover { background: var(--rail-hover); color: var(--white); }
-.nav-link[aria-current="page"] { border-color: var(--chula-pink); background: var(--soft-blue); color: var(--ink); font-weight: 650; }
+.nav-link[aria-current="page"] { background: var(--soft-pink); color: var(--ink); font-weight: 650; }
 .rail-note { max-inline-size: 22ch; margin-top: auto; padding-top: 2.5rem; font-size: .81rem; color: var(--rail-muted); }
 .workspace { display: flex; flex-direction: column; min-width: 0; }
 .toolbar { border-bottom: 1px solid var(--line); background: var(--surface); }
@@ -180,11 +181,13 @@ select { cursor: pointer; }
 .agenda-time { color: var(--accent); font-size: .79rem; font-weight: 670; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .member { display: grid; grid-template-columns: 2.15rem minmax(0, 1fr); align-items: center; gap: .65rem; padding: .54rem 0; border-top: 1px solid var(--line); }
 .initials { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border: 1px solid var(--science-sub-color); border-radius: 50%; font-size: .69rem; font-weight: 720; color: var(--accent); background: var(--success-bg); }
-.status { display: inline-flex; justify-self: start; max-width: 100%; align-items: center; gap: .38rem; padding: .19rem .44rem; border-radius: 3px; background: var(--soft-blue); color: var(--ink); font-size: .78rem; line-height: 1.3; font-weight: 670; }
+.status-list { display: flex; flex-wrap: wrap; gap: .35rem; margin-block: .35rem; }
+.status { display: inline-flex; justify-self: start; max-width: 100%; align-items: center; gap: .38rem; padding: .19rem .44rem; border-radius: 3px; background: #F1F3F5; color: #374151; font-size: .78rem; line-height: 1.3; font-weight: 670; overflow-wrap: anywhere; }
 .status::before { content: ""; flex: 0 0 .35rem; width: .35rem; height: .35rem; border-radius: 50%; background: currentColor; }
-.status--warning { background: var(--warning-bg); color: var(--warning); }
-.status--success { background: var(--success-bg); color: var(--success); }
-.status--danger { background: var(--danger-bg); color: var(--danger); }
+.status--active { background: #E8F0FE; color: #1E40AF; }
+.status--warning { background: #FFF4D6; color: #754500; }
+.status--success { background: #DCFCE7; color: #166534; }
+.status--danger { background: #FDE7E7; color: #991B1B; }
 .notice { margin-top: .9rem; padding: .7rem .8rem; border-inline-start: 2px solid var(--science-sub-color); background: var(--success-bg); color: var(--ink); font-size: .91rem; }
 .notice--warning { border-color: var(--chula-pink); background: var(--warning-bg); color: var(--warning); }
 .notice--success { border-color: var(--accent); color: var(--success); }
@@ -255,9 +258,28 @@ select { cursor: pointer; }
   pointer-events: none;
 }
 .toast:empty { padding: 0; }
-dialog { max-width: min(26rem, calc(100% - 2rem)); padding: 1.25rem; border: 1px solid var(--control-border); border-radius: var(--radius); color: var(--ink); background: var(--surface); overscroll-behavior: contain; }
-dialog::backdrop { background: rgb(28 49 119 / 55%); }
-dialog p { margin: .65rem 0 1rem; color: var(--muted); }
+.record-editor { margin-block: 1rem; padding: clamp(.85rem, 2vw, 1.25rem); border: 1px solid var(--line); border-radius: var(--radius); background: var(--white); }
+.record-editor h2 { margin: 0 0 .6rem; }
+.record-editor > p { margin-bottom: .85rem; color: var(--muted); }
+.record-editor .actions { margin-top: .9rem; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1rem; }
+.field { display: grid; gap: .25rem; align-content: start; min-width: 0; }
+.field--wide { grid-column: 1 / -1; }
+.field label { font-size: .9rem; font-weight: 650; }
+.field input:not([type=checkbox]), .field select, .field textarea {
+  width: 100%; min-width: 0; min-height: 44px; padding: .5rem .65rem; border: 1px solid var(--control-border);
+  border-radius: var(--radius); color: var(--ink); background: var(--white); font-weight: 450;
+}
+.field textarea { resize: vertical; }
+.field small, .request-preview { color: var(--muted); }
+.field .field-check { display: flex; align-items: center; min-height: 44px; gap: .55rem; font-weight: 550; }
+.field-check input { flex-shrink: 0; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
+.field-error, .form-error { color: var(--danger); font-size: .86rem; }
+.form-error { margin-top: .7rem; font-weight: 650; }
+.field [aria-invalid=true] { border: 2px solid var(--danger); }
+.service-category { display: table; padding: .25rem .5rem; }
+.handover-entry { padding-block: .65rem; border-top: 1px solid var(--line); }
+@media (max-width: 620px) { .form-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 811px) {
   .rail { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: auto; }
 }
@@ -280,7 +302,7 @@ dialog p { margin: .65rem 0 1rem; color: var(--muted); }
 }
 @media (max-width: 1000px) {
   .split { grid-template-columns: minmax(0, 1fr); }
-  .timeline, .calendar-caption { display: none; }
+  .schedule, .calendar-caption { display: none; }
   .calendar-list { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
 }
 @media (max-width: 720px) {
@@ -313,7 +335,7 @@ dialog p { margin: .65rem 0 1rem; color: var(--muted); }
   .page, .site-footer { padding: 0; }
   .page { display: block; }
   .panel, .schedule, .coverage { break-inside: avoid; }
-  .timeline { display: none; }
+  .schedule { display: none; }
   .calendar-list { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
   .calendar-caption { display: none; }
 }
@@ -327,30 +349,7 @@ dialog p { margin: .65rem 0 1rem; color: var(--muted); }
       <span class="brand-name" translate="no">Care Without Barriers</span>
       <span class="brand-meta">2050 · GATI 11, Group 5</span>
     </div>
-    <nav aria-label="Care workspace">
-      <div class="nav-group">
-        <p class="nav-label">Plan</p>
-        <ul>
-          <li><a class="nav-link" href="#dash">Family Dashboard</a></li>
-          <li><a class="nav-link" href="#family">Family</a></li>
-          <li><a class="nav-link" href="#calendar">Smart Calendar</a></li>
-        </ul>
-      </div>
-      <div class="nav-group">
-        <p class="nav-label">Connect</p>
-        <ul>
-          <li><a class="nav-link" href="#circle">Care Circle</a></li>
-          <li><a class="nav-link" href="#services">Find Care</a></li>
-        </ul>
-      </div>
-      <div class="nav-group">
-        <p class="nav-label">Support</p>
-        <ul>
-          <li><a class="nav-link" href="#handover">Handover</a></li>
-          <li><a class="nav-link" href="#wellbeing">My Wellbeing</a></li>
-        </ul>
-      </div>
-    </nav>
+    <nav id="care-nav" aria-label="Care workspace"></nav>
     <p class="rail-note">A Future Home Hospital prototype for family caregivers.</p>
   </aside>
   <div class="workspace">
@@ -361,16 +360,10 @@ dialog p { margin: .65rem 0 1rem; color: var(--muted); }
           <label>Demo day <select id="day"></select></label>
           <div class="view-as">
             <label for="role">View as</label>
-            <select id="role" name="role">
-              <option value="MM">Chiikawa (organizer)</option>
-              <option value="noi">Aunt Noi (backup)</option>
-              <option value="driver">Driver</option>
-              <option value="p1">Sample Provider 1</option>
-              <option value="p2">Sample Provider 2</option>
-            </select>
+            <select id="role" name="role"></select>
           </div>
-          <button class="button button--quiet" data-a="print">Print View</button>
-          <button class="button button--quiet" data-a="open-reset">Reset this demo day</button>
+          <button type="button" class="button button--quiet" data-a="print" hidden>Print View</button>
+          <button type="button" class="button button--quiet" data-a="reset" hidden>Reset this demo day</button>
         </div>
       </div>
     </header>
@@ -384,383 +377,7 @@ dialog p { margin: .65rem 0 1rem; color: var(--muted); }
   </div>
 </div>
 <div class="toast" id="feedback" role="status" aria-atomic="true"></div>
-<dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-explanation">
-  <h2 id="reset-title">Reset the Tuesday Demo?</h2>
-  <p id="reset-explanation">This clears the requests, check-in answers, and rest time saved in this browser.</p>
-  <form class="actions" method="dialog">
-    <button class="button" value="cancel">Keep Progress</button>
-    <button class="button button--danger" type="button" data-a="reset">Reset this demo day</button>
-  </form>
-</dialog>
-<script>
-(function(g){
-  const organizerName='Chiikawa',
-    days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],
-    ids=['mon','tue','wed','thu','fri','sat','sun'],
-    titles=['Routine appointment','Work and care overlap','Appropriate home help','Time change','Handover','Weekend respite','Quiet planning day'];
-  const copy=x=>JSON.parse(JSON.stringify(x));
-  const SCENARIOS={};
-  for(let i=0;i<7;i++){
-    let id=ids[i],date=`2050-11-${21+i}`,stamp=t=>`${date}T${t}:00+07:00`,tasks=[],events=[],requests=[];
-    const task=(recipient,type,start,end,bundle='')=>{
-      let t={id:id+'-t'+(tasks.length+1),recipient,type,start:stamp(start),end:stamp(end),bundle,version:1,progress:'Not started',location:type==='supervision'?'Home':'Clinic',instructions:'Follow the agreed fictional care instructions.',source:'Sample · unverified',updated:stamp('08:00')};
-      tasks.push(t);
-      return t;
-    };
-    const event=(title,start,end,links=[])=>events.push({id:id+'-e'+(events.length+1),title,start:stamp(start),end:stamp(end),links});
-    const accepted=(t,h)=>requests.push({id:id+'-r'+requests.length,task:t.id,helper:h,status:'accepted',version:1,start:t.start,end:t.end,type:t.type,review:'Confirmed',sender:'MM',responder:h,at:stamp('08:00')});
-    if(i===0){let t=task('Grandma','accompaniment','09:45','11:00');event('Grandma clinic','10:00','10:30',[t.id]);}
-    if(i===1){let a=task('Grandma','transport','09:30','11:30','clinic'),b=task('Grandma','accompaniment','09:30','11:30','clinic');task('Grandpa','supervision','10:30','12:00');event('Grandma clinic','10:00','11:00',[a.id,b.id]);event('Chiikawa work','09:00','11:00');}
-    if(i===2)task('Grandpa','supervision','10:30','11:30');
-    if(i===3){let t=task('Grandma','accompaniment','09:30','11:00');event('Grandma clinic','10:00','10:30',[t.id]);accepted(t,'noi');}
-    if(i===4)accepted(task('Grandpa','supervision','09:30','10:30'),'p2');
-    if(i===5)task('Grandpa','supervision','13:00','14:00');
-    if(i===6)event('Chiikawa planning','16:00','16:30');
-    let helpers={
-      noi:{name:'Aunt Noi',types:['transport','accompaniment','supervision'],start:stamp('09:30'),end:stamp(i===5?'15:00':'11:30')},
-      driver:{name:'Driver',types:['transport'],start:stamp('08:00'),end:stamp('20:00')},
-      p1:{name:'Sample Provider 1',types:['supervision','professional'],start:stamp('08:00'),end:stamp('20:00')},
-      p2:{name:'Sample Provider 2',types:['supervision','professional'],start:stamp(i===1?'10:30':'08:00'),end:stamp(i===1?'12:00':'20:00')}
-    };
-    SCENARIOS[id]={id,weekday:days[i],date,title:titles[i],timeZone:'Asia/Bangkok',seed:{id,date,tasks,events,requests,helpers,reports:[],rest:null,ci:{},profiles:{Grandma:'Clinic follow-up',Grandpa:'Home supervision'},legacy:[]}};
-  }
-  function fresh(){return {version:2,activeScenarioId:'tue',role:'MM',view:'dash',scenariosById:Object.fromEntries(ids.map(id=>[id,copy(SCENARIOS[id].seed)]))}}
-  function selectScenario(s,id){if(!SCENARIOS[id])throw Error('Unknown day');return {...s,activeScenarioId:id}}
-  function resetScenario(s,id){if(!SCENARIOS[id])throw Error('Unknown day');return {...s,scenariosById:{...s.scenariosById,[id]:copy(SCENARIOS[id].seed)}}}
-  const overlap=(a,b)=>a.start<b.end&&b.start<a.end;
-  function valid(d,t,r){
-    let h=d.helpers[r.helper];
-    return !!(h&&r.status==='accepted'&&r.version===t.version&&r.review==='Confirmed'&&r.type===t.type&&r.start<=t.start&&r.end>=t.end&&h.start<=t.start&&h.end>=t.end&&h.types.includes(t.type)&&!t.hold&&!d.requests.some(q=>{
-      let u=d.tasks.find(x=>x.id===q.task);
-      return q!==r&&q.helper===r.helper&&q.status==='accepted'&&u&&u.id!==t.id&&q.version===u.version&&!u.cancelled&&overlap(t,u)&&!(t.bundle&&t.bundle===u.bundle&&t.recipient===u.recipient);
-    }));
-  }
-  const coverage=(d,t)=>d.requests.filter(r=>r.task===t.id&&valid(d,t,r));
-  const open=(d,t)=>!t.cancelled&&t.progress!=='Completed'&&!coverage(d,t).length;
-  const api={organizerName,SCENARIOS,fresh,selectScenario,resetScenario,overlap,coverage,open};
-  g.CwbDemo=api;
-  if(typeof module!=='undefined')module.exports=api;
-})(globalThis);
-</script>
-<script>
-(function(g){
-  const D=g.CwbDemo||(typeof require==='function'?require('./demo-scenarios.js'):null);
-  const mins=(a,b)=>(Date.parse(b)-Date.parse(a))/60000;
-  function summarizeWeek(ds,actor){
-    if(actor!=='MM')return [];
-    return Object.values(ds).map(d=>{
-      const intervals=d.tasks
-        .filter(t=>!t.cancelled&&D.coverage(d,t).length>0)
-        .map(t=>[Date.parse(t.start),Date.parse(t.end)])
-        .filter(([s,e])=>Number.isFinite(s)&&Number.isFinite(e)&&e>s)
-        .sort((a,b)=>a[0]-b[0]);
-      let confirmedCareMinutes=0,curStart=null,curEnd=null;
-      for(const [s,e] of intervals){
-        if(curStart===null){curStart=s;curEnd=e;}
-        else if(s<=curEnd){curEnd=Math.max(curEnd,e);}
-        else{confirmedCareMinutes+=(curEnd-curStart)/60000;curStart=s;curEnd=e;}
-      }
-      if(curStart!==null)confirmedCareMinutes+=(curEnd-curStart)/60000;
-      return {
-        scenarioId:d.id,
-        confirmedCareMinutes,
-        openCareCount:d.tasks.filter(t=>D.open(d,t)).length,
-        restMinutes:d.rest?mins(d.rest.start,d.rest.end):0
-      };
-    });
-  }
-  function validateRestBlock(d,a,start,end){
-    if(a!=='MM'||!start.startsWith(d.date)||!end.startsWith(d.date)||!(end>start)||d.events.some(e=>e.title.startsWith('Chiikawa')&&D.overlap(e,{start,end})))return 'invalid';
-    return d.tasks.some(t=>D.open(d,t)&&D.overlap(t,{start,end}))?'tentative':'reserved';
-  }
-  function findRestOptions(d,a,n){
-    let out=[];
-    for(let m=480;m+n<=1200&&out.length<3;m+=15){
-      let f=x=>d.date+'T'+String(x/60|0).padStart(2,'0')+':'+String(x%60).padStart(2,'0')+':00+07:00',start=f(m),end=f(m+n);
-      if(validateRestBlock(d,a,start,end)==='reserved')out.push({start,end});
-    }
-    return out;
-  }
-  function readCheckIn(d,a){return a==='MM'?d.ci:null}
-  function saveCheckIn(d,a,fields){if(a!=='MM')throw Error('Access denied');d.ci={...fields};return d.ci}
-  const api={summarizeWeek,validateRestBlock,findRestOptions,readCheckIn,saveCheckIn};
-  g.CwbWellbeing=api;
-  if(typeof module!=='undefined')module.exports=api;
-})(globalThis);
-</script>
-<script>
-const PROVIDER_RESOURCES = [
-  {
-    id: 'mordee', cat: 'Teleconsultation', n: 'MorDee (หมอดี)',
-    d: 'Consult doctors and specialists online through the MorDee app.',
-    url: 'https://mordeeapp.com/en/medical', lk: 'MorDee medical services'
-  },
-  {
-    id: 'bedee', cat: 'Teleconsultation', n: 'BeDee by BDMS',
-    d: 'Book an online video consultation with a doctor through the BeDee app.',
-    url: 'https://www.bedee.com/teleconsultation', lk: 'BeDee teleconsultation'
-  },
-  {
-    id: 'hah', cat: 'Home care & nursing', n: 'Health at Home',
-    d: 'Find an in-home caregiver to help an older adult or patient with daily activities and supervision.',
-    url: 'https://healthathome.in.th/', lk: 'Health at Home'
-  },
-  {
-    id: 'sami', cat: 'Home care & nursing', n: 'Samitivej Care Plus @ Home — Srinakarin',
-    d: 'Arrange home nursing visits for specific services such as wound care or blood collection.',
-    url: 'https://www.samitivejhospitals.com/th/page/samitivej-care-home-snh', lk: 'Samitivej Srinakarin home services'
-  },
-  {
-    id: 'welcab', cat: 'Transport', n: 'Welcab Together',
-    d: 'Rent a wheelchair van with a driver for planned hospital visits and other trips.',
-    url: 'https://welcabtogether.com/wheelchair-van/', lk: 'Welcab Together wheelchair van service'
-  },
-  {
-    id: 'sky', cat: 'Transport', n: 'SkyLife Welcab',
-    d: 'Arrange a vehicle with a driver and wheelchair lift for travel to a scheduled appointment.',
-    url: 'https://skylife.co.th/%E0%B8%A3%E0%B8%96-welcab/', lk: 'SkyLife Welcab service'
-  },
-  {
-    id: 'azt', cat: 'Caregiver support', n: 'Alzheimer\u2019s Disease and Related Disorders Association (สมาคมผู้ดูแลผู้ป่วยสมองเสื่อม)',
-    d: 'Find advice, resources, and support activities for families caring for someone with dementia.',
-    url: 'https://www.azthai.org/', lk: 'Association website'
-  },
-  {
-    id: 'tec', cat: 'Caregiver support', n: 'Thai Elderly Care \u2014 Department of Older Persons',
-    d: 'Explore an 18-hour online course on basic elder care for family caregivers and volunteers.',
-    url: 'https://thaielderlycare.dop.go.th/about', lk: 'Thai Elderly Care course information'
-  }
-];
-const D=CwbDemo,W=CwbWellbeing,K='cwb2050:v2',page=document.querySelector('#page'),role=document.querySelector('#role'),day=document.querySelector('#day');
-let S,broken=false;
-try{
-  let raw=localStorage.getItem(K);
-  S=raw?JSON.parse(raw):D.fresh();
-  if(S.version!==2||!D.SCENARIOS[S.activeScenarioId]||Object.keys(D.SCENARIOS).some(k=>!Array.isArray(S.scenariosById?.[k]?.tasks)))throw Error();
-  if(!raw){
-    let old=JSON.parse(localStorage.getItem('cwb2050')||'null');
-    if(old){
-      let t=S.scenariosById.tue;
-      t.ci=old.ci||{};
-      t.legacy=[...(old.req||[]),old.sr||{}];
-      if(old.rest)t.rest={start:t.date+'T15:00:00+07:00',end:t.date+'T15:30:00+07:00'};
-    }
-  }
-}catch{
-  broken=true;
-  S=D.fresh();
-}
-const d=()=>S.scenariosById[S.activeScenarioId],
-  org=()=>S.role==='MM',
-  esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
-  time=x=>x.slice(11,16),
-  range=t=>`${time(t.start)}–${time(t.end)}`,
-  btn=(a,id,label)=>`<button class="button" data-a="${a}" data-id="${esc(id)}">${label}</button>`,
-  panel=x=>`<article class="panel">${x}</article>`,
-  visible=t=>org()||d().requests.some(r=>r.task===t.id&&r.helper===S.role&&['pending','accepted'].includes(r.status)),
-  tasks=()=>d().tasks.filter(visible),
-  name=h=>d().helpers[h]?.name||'Chiikawa',
-  now=()=>new Date().toISOString(),
-  uid=()=>crypto.randomUUID?.()||String(Date.now())+Math.random(),
-  tag=x=>`<span class="status">${esc(x)}</span>`;
-let filter='All';
-day.innerHTML=Object.values(D.SCENARIOS).map(x=>`<option value="${x.id}">${x.weekday}</option>`).join('');
-function commit(fn){
-  let before=JSON.stringify(S);
-  try{
-    fn();
-    localStorage.setItem(K,JSON.stringify(S));
-    render();
-  }catch(e){
-    S=JSON.parse(before);
-    alert(e.message||'Not saved. Please retry.');
-  }
-}
-function taskCard(t){
-  let cov=D.coverage(d(),t),rs=d().requests.filter(r=>r.task===t.id&&(org()||r.helper===S.role));
-  return panel(`<h3>${esc(t.recipient)} · ${esc(t.type)}</h3><p>${esc(t.start.slice(0,10))} · ${range(t)} · ${esc(t.location)}</p><p>${esc(t.instructions)} · ${esc(t.source)} · Updated ${esc(t.updated)}</p><p>${tag(t.cancelled?'No longer required':cov.length?'Coverage confirmed: '+cov.map(r=>name(r.helper)).join(', '):'Needs coverage')} ${tag(t.progress)} ${rs.some(r=>r.status==='pending')?tag('Awaiting reply'):''}</p>${!cov.length&&!t.cancelled?'<p class="meta">'+(t.hold?'Appointment change requires review.':'No current suitable, available accepted offer. Review or request help.')+'</p>':''}${org()?`<div class="actions">${btn('edit',t.id,'Edit task')}${btn('ask',t.id,'Review and request help')}${btn('cancelTask',t.id,'Cancel task')}${t.hold?btn('review',t.id,'Confirm assistance period'):''}</div>`:''}${cov.length>1?'<p>Review competing offers and cancel unnecessary arrangements.</p>':''}`);
-}
-function rest(){
-  let r=d().rest;
-  return org()&&r?panel(`<h3>Rest block</h3>${range(r)} · ${W.validateRestBlock(d(),'MM',r.start,r.end)==='tentative'?'Needs coverage':'Reserved'}`):'';
-}
-function requests(){
-  return d().requests.filter(r=>org()||r.helper===S.role).map(r=>panel(`<h3>${esc(name(r.helper))} · ${esc(r.type)}</h3><p>${range(r)} · ${tag(r.status==='pending'?'Awaiting reply':r.status)} · ${esc(r.review)} · ${esc(r.at)}</p>${r.reason?esc(r.reason):''}<div class="actions">${r.status==='pending'&&r.helper===S.role?btn('accept',r.id,'Accept')+btn('decline',r.id,'Decline'):''}${org()&&['pending','accepted'].includes(r.status)?btn('cancel',r.id,'Cancel arrangement'):''}${org()&&['declined','cancelled'].includes(r.status)?btn('retry',r.id,'Retry'):''}</div>`)).join('');
-}
-function services(){
-  let cats=['All','Teleconsultation','Home care & nursing','Transport','Caregiver support'],colors=['','#E9EEFF','#DFF3EE','#FFF0D6','#F0E8FA'],fg=['','#1C3177','#14574D','#6B4000','#542B78'];
-  let label=c=>`<p style="display:table;background:${colors[cats.indexOf(c)]};color:${fg[cats.indexOf(c)]};padding:4px 8px">${c}</p>`;
-  let sample=[['Teleconsultation','Remote follow-up'],['Home care & nursing','Sample home support'],['Transport','Accessible transport'],['Caregiver support','Companion call']];
-  return `<div class="filters">${cats.map(c=>btn('filter',c,c)).join('')}</div><h2>Provider websites and resources</h2><div class="service-grid">${PROVIDER_RESOURCES.filter(r=>filter==='All'||r.cat===filter).map(r=>panel(`<h3>${esc(r.n)}</h3>${label(r.cat)}<p>${esc(r.d)}</p><a href="${esc(r.url)}" target="_blank" rel="noopener">Visit website</a>`)).join('')}</div><h2 class="section-space">Sample services · simulated</h2><div class="service-grid">${sample.filter(r=>filter==='All'||r[0]===filter).map(r=>panel(`<h3>${r[1]}</h3>${label(r[0])}<p>Scope: ${r[0]}. Location and accessibility subject to review. Cost unknown.</p>${org()?btn('service',r[0],'Choose task for inquiry'):''}`)).join('')}</div><h2 class="section-space">Emergency numbers</h2><p>Use the number for the country you are in.</p>${panel('<h3>Thailand</h3><p>Medical emergency / ambulance <a href="tel:1669">1669</a> · Police <a href="tel:191">191</a> · Fire and rescue <a href="tel:199">199</a></p><h3>Japan</h3><p>Fire or ambulance <a href="tel:119">119</a> · Police <a href="tel:110">110</a></p><p class="meta">Source: supplied requirements, checked 11 December 2026 (Thailand government/BMA; JNTO/FDMA).</p>')}`;
-}
-function render(){
-  let sc=D.SCENARIOS[S.activeScenarioId];
-  role.value=S.role;
-  day.value=sc.id;
-  document.querySelector('.scenario').textContent=`Chiikawa’s Family · ${sc.weekday} Demo`;
-  document.querySelectorAll('.nav-link').forEach(a=>{
-    a.toggleAttribute('aria-current',a.hash==='#'+S.view);
-    if(a.hash==='#'+S.view)a.setAttribute('aria-current','page');
-  });
-  if(broken){
-    page.innerHTML='<h1>Storage recovery required</h1><p>Saved data is unreadable. Reset to start a fresh demo.</p>'+btn('recover','','Reset storage');
-    return;
-  }
-  let v=S.view,html='';
-  if(v==='dash'&&org()){
-    let gaps=d().tasks.filter(t=>D.open(d(),t)), pending=d().requests.filter(r=>r.status==='pending').length;
-    html=`<section class="coverage${gaps.length?'':' coverage--clear'}"><div><p class="eyebrow">Care coverage</p><h2>${gaps.length?gaps.length+' task'+(gaps.length===1?'':'s')+' need a caregiver':'No uncovered care tasks'}</h2><p>Coverage is confirmed once an eligible caregiver accepts and is available.</p><a class="button button--primary" href="#calendar">Review Coverage</a></div><ul class="coverage-list">${gaps.map(t=>`<li><strong>${esc(t.recipient)} · ${esc(t.type)}</strong><span class="meta">${range(t)} · ${d().requests.some(r=>r.task===t.id&&r.status==='pending')?'Awaiting reply':'Needs coverage'}</span></li>`).join('')}</ul></section><dl class="metrics"><div class="metric"><dt>Scheduled activities</dt><dd>${d().events.length}</dd></div><div class="metric"><dt>Care requests awaiting reply</dt><dd>${pending}</dd></div><div class="metric"><dt>Reserved rest</dt><dd>${d().rest?(Date.parse(d().rest.end)-Date.parse(d().rest.start))/60000:0} min</dd></div></dl><div class="split"><section class="panel"><div class="panel-head"><h2>Today’s Agenda</h2><span class="meta">Thailand time</span></div><ul class="agenda">${[...d().events,...d().tasks].sort((a,b)=>a.start.localeCompare(b.start)).map(t=>`<li class="agenda-item"><span class="agenda-time">${range(t)}</span><span class="agenda-name">${esc(t.title||t.recipient+' · '+t.type)}</span>${t.type?tag(D.open(d(),t)?'Needs coverage':t.progress==='Completed'?'Completed':t.cancelled?'No longer required':'Coverage confirmed'):''}</li>`).join('')}</ul><div class="actions"><a class="button" href="#circle">Find a Caregiver</a><a class="button" href="#services">Find a Service</a></div></section><section class="panel"><h2>Household</h2><ul class="compact-list">${[['CH','Chiikawa','Primary caregiver'],...Object.entries(d().profiles).map(([n,v])=>[n.slice(0,2).toUpperCase(),n,v]),['HU','Husband','Family member'],['SO','Son','Family member']].map(([i,n,v])=>`<li class="member"><span class="initials">${esc(i)}</span><div><strong>${esc(n)}</strong><p class="meta">${esc(v)}</p></div></li>`).join('')}</ul><a class="button" href="#family">View Family</a></section></div>${rest()}<h2 class="section-title">Care task details</h2>${tasks().map(taskCard).join('')}<p class="policy">The organizer decides how to proceed. Caregivers respond to requests, providers confirm availability, and clinicians make clinical decisions.</p>`;
-  }else if(v==='dash'||v==='calendar'){
-    if(v==='calendar'){
-      const toMin=iso=>Number(iso.slice(11,13))*60+Number(iso.slice(14,16));
-      const dayStart=8*60,daySpan=12*60;
-      const rows=[];
-      if(org())d().events.forEach(e=>rows.push({label:e.title,start:e.start,end:e.end,cls:'slot--work'}));
-      tasks().forEach(t=>rows.push({label:`${t.recipient} · ${t.type}`,start:t.start,end:t.end,cls:D.open(d(),t)?'slot--gap':''}));
-      if(org()&&d().rest)rows.push({label:'Rest',start:d().rest.start,end:d().rest.end,cls:'slot--rest'});
-      html+=`<section class="schedule"><h2>Schedule overview</h2><div class="timeline"><div class="timeline-axis"><div class="timeline-ticks">${[8,11,14,17,20].map(h=>`<span style="left:${((h*60-dayStart)/daySpan)*100}%">${String(h).padStart(2,'0')}:00</span>`).join('')}</div></div>${rows.map(r=>{
-        const s=Math.max(dayStart,toMin(r.start)),e=Math.min(dayStart+daySpan,toMin(r.end));
-        const pos=((s-dayStart)/daySpan)*100,len=Math.max(4,((e-s)/daySpan)*100);
-        return `<div class="timeline-row"><span class="timeline-person">${esc(r.label)}</span><div class="timeline-lane"><span class="slot ${r.cls}" style="--position:${pos}%;--length:${len}%">${esc(r.label)}<time>${range(r)}</time></span></div></div>`;
-      }).join('')}</div></section>`;
-    }
-    html+=org()?`<p>${d().tasks.filter(t=>D.open(d(),t)).length} uncovered care requirements</p>`:'';
-    html+=org()?d().events.map(e=>panel(`<h3>${esc(e.title)}</h3>${range(e)} ${btn('event',e.id,'Edit appointment / event')}`)).join(''):'';
-    html+=tasks().map(taskCard).join('')||panel('No shared care tasks today.');
-    html+=rest();
-    if(org())html+=`<div class="actions">${btn('newTask','','Create task')}${btn('newEvent','','Create event')}</div>`;
-  }else if(v==='family'){
-    html=org()?Object.entries(d().profiles).map(([k,val])=>panel(`<h3>${esc(k)}</h3>${esc(val)} · Sample, unverified ${btn('profile',k,'Edit profile')}`)).join('')+btn('profile','','Add profile'):tasks().map(taskCard).join('');
-  }else if(v==='circle'){
-    html=tasks().map(taskCard).join('')+requests();
-    if(!org())html+=btn('availability','','Update my availability');
-    if(org()&&d().legacy.length)html+=panel('Previous Tuesday activity (historical, requires review): '+esc(JSON.stringify(d().legacy)));
-  }else if(v==='services'){
-    html=services()+requests();
-  }else if(v==='handover'){
-    html=tasks().map(t=>panel(`<h3>${esc(t.recipient)} · ${esc(t.type)}</h3>${tag(t.progress)} ${t.progress!=='Completed'?'Remaining work needs review.':''}${d().reports.filter(r=>r.task===t.id).map(r=>`<p>${esc(r.author)} · ${esc(r.outcome)} · ${esc(r.note)} · ${esc(r.at)} · Care time: ${esc(r.careTime)} · ${esc(r.remaining)}</p>`).join('')}${btn('report',t.id,'Record outcome / correction')}${org()?btn('follow',t.id,'Add follow-up'):''}`)).join('')||panel('No shared handover records.');
-  }else if(v==='wellbeing'){
-    const opts30=W.findRestOptions(d(),'MM',30);
-    const quickRest=[15,30,45,60].map(m=>{
-      const found=W.findRestOptions(d(),'MM',m)[0];
-      return found?`<button class="button" data-a="quickRest" data-id="${m}">${m} min (${range(found)})</button>`:'';
-    }).join('');
-    html=!org()
-      ?panel('Private organizer information. Access denied.')
-      :`<h2>This week</h2>${W.summarizeWeek(S.scenariosById,'MM').map(r=>panel(`${D.SCENARIOS[r.scenarioId].weekday} · ${r.confirmedCareMinutes} min confirmed organizer care · ${r.openCareCount} open · ${r.restMinutes} min rest ${btn('day',r.scenarioId,'Open day')}`)).join('')}<h2>Selected day</h2>${rest()}<div class="actions">${quickRest}${btn('rest','','Custom time break')}${btn('removeRest','','Remove break')}</div><p class="meta">Available 30-min slots: ${opts30.map(range).join(', ')||'None'}</p><a class="button" href="#circle">Ask for help</a><section class="no-print"><h2>Private check-in history</h2>${Object.values(S.scenariosById).map(x=>panel(x.date+' · '+esc(Object.entries(x.ci).map(([k,v])=>k+': '+v).join(', ')||'Missing'))).join('')}${btn('ci','','Edit check-in')}${btn('clearCi','','Clear check-in')}</section>`;
-  }
-  page.innerHTML=`<header class="page-head"><p class="eyebrow">${sc.date} · ${sc.title}</p><h1 tabindex="-1">${({dash:'Today’s Care Plan',calendar:'Smart Calendar',family:'Family',circle:'Care Circle',services:'Find Care',handover:'Handover',wellbeing:'My Wellbeing'})[v]||'Overview'}</h1></header><div class="stack">${html}</div>`;
-}
-function ask(t,previous){
-  if(!t||t.cancelled)throw Error('Task unavailable');
-  let h=prompt('Choose helper ID: '+Object.entries(d().helpers).map(([k,v])=>k+' = '+v.name).join(', '),previous?.helper||'noi');
-  if(!h)return;
-  let helper=d().helpers[h];
-  if(!helper||!helper.types.includes(t.type))throw Error('Known task mismatch');
-  if(d().requests.some(r=>r.task===t.id&&r.helper===h&&['pending','accepted'].includes(r.status)))throw Error('Existing arrangement');
-  let review=h.startsWith('p')?'Requires review':confirm('Confirm suitability for '+t.type+'?')?'Confirmed':'Requires review';
-  if(!confirm(`Share ${t.recipient}, ${t.type}, ${range(t)}, ${t.location}, instructions with ${helper.name}?`))return;
-  d().requests.push({id:uid(),task:t.id,helper:h,status:'pending',version:t.version,start:t.start,end:t.end,type:t.type,review,sender:'MM',at:now(),retry:previous?.id});
-}
-function period(t){
-  let a=prompt('Start HH:MM',time(t.start)),b=prompt('End HH:MM',time(t.end));
-  if(!a||!b)throw Error('Cancelled');
-  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(a)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(b)||a>=b)throw Error('Invalid interval');
-  let date=t.start.slice(0,10);
-  return {start:date+'T'+a+':00+07:00',end:date+'T'+b+':00+07:00'};
-}
-function invalidate(t){
-  t.version++;
-  d().requests.filter(r=>r.task===t.id&&['pending','accepted'].includes(r.status)).forEach(r=>{r.status='cancelled';r.reason='Task changed';r.changedAt=now();});
-}
-document.addEventListener('click',e=>{
-  let a=e.target.closest('[data-a]');
-  if(!a)return;
-  let k=a.dataset.a,id=a.dataset.id;
-  if(k==='print'){print();return}
-  if(k==='filter'){filter=id;render();return}
-  if(k==='recover'){if(confirm('Replace unreadable demo data?')){broken=false;commit(()=>S=D.fresh())}return}
-  if(k==='open-reset'){if(org()&&confirm('Reset '+D.SCENARIOS[S.activeScenarioId].weekday+' only?'))commit(()=>{S=D.resetScenario(S,S.activeScenarioId);S.view='dash'});return}
-  commit(()=>{
-    let t=d().tasks.find(x=>x.id===id),r=d().requests.find(x=>x.id===id);
-    if(['accept','decline'].includes(k)){
-      if(!r||r.helper!==S.role||r.status!=='pending')throw Error('Denied');
-      let task=d().tasks.find(x=>x.id===r.task);
-      if(!task||task.version!==r.version)throw Error('Stale reply');
-      if(k==='accept'){
-        if(r.helper.startsWith('p')&&confirm('Confirm simulated provider suitability?'))r.review='Confirmed';
-        if(r.review!=='Confirmed')throw Error('Suitability review required');
-        r.status='accepted';
-        if(!D.coverage(d(),task).includes(r))throw Error('Availability or scope conflict');
-      }else r.status='declined';
-      r.responder=S.role;
-      r.responseAt=now();
-      return;
-    }
-    if(k==='report'){
-      if(!t||!visible(t)||(!org()&&!D.coverage(d(),t).some(r=>r.helper===S.role)))throw Error('Denied');
-      let outcome=prompt('Outcome: Not started, In progress, Completed, Partly completed, Not completed, Uncertain',t.progress);
-      if(!['Not started','In progress','Completed','Partly completed','Not completed','Uncertain'].includes(outcome))throw Error('Invalid outcome');
-      let note=prompt('Reported action / correction reason / uncertainty','');
-      if(!note)throw Error('Report required');
-      d().reports.push({task:t.id,author:name(S.role),outcome,note,at:now(),careTime:prompt('Care time if known','Unknown')||'Unknown',remaining:prompt('Remaining work','Review')||'Unknown'});
-      t.progress=outcome;
-      return;
-    }
-    if(k==='availability'&&!org()){let h=d().helpers[S.role];Object.assign(h,period(h));return}
-    if(!org())throw Error('Access denied');
-    if(k==='ask')ask(t);
-    if(k==='retry')ask(d().tasks.find(x=>x.id===r.task),r);
-    if(k==='cancel'){r.status='cancelled';r.reason='Organizer cancelled';r.changedAt=now()}
-    if(k==='cancelTask'){let reason=prompt('Why no longer required?');if(!reason)throw Error('Reason required');t.cancelled=reason;invalidate(t)}
-    if(k==='edit'){Object.assign(t,period(t));invalidate(t);t.updated=now();t.hold=false}
-    if(k==='review')t.hold=false;
-    if(k==='event'){let ev=d().events.find(x=>x.id===id);Object.assign(ev,period(ev));d().tasks.filter(t=>ev.links.includes(t.id)).forEach(t=>t.hold=true)}
-    if(k==='profile'){let n=id||prompt('Person name'),v=prompt('Care needs and instructions',d().profiles[n]||'');if(n&&v)d().profiles[n]=v}
-    if(k==='newTask'||k==='follow'){
-      let recipient=t?.recipient||prompt('Recipient'),type=prompt('Task type: transport, accompaniment, supervision, professional','supervision');
-      if(!recipient||!['transport','accompaniment','supervision','professional'].includes(type))throw Error('Invalid task');
-      let date=k==='follow'?prompt('Follow-up date YYYY-MM-DD','2050-11-23'):d().date;
-      let item={id:uid(),recipient,type,start:date+'T10:30:00+07:00',end:date+'T10:45:00+07:00',version:1,progress:'Not started',source:'Family-entered · unverified',updated:now(),location:'Home',instructions:prompt('Instructions','Review')||'Unknown'};
-      Object.assign(item,period(item));
-      d().tasks.push(item);
-    }
-    if(k==='newEvent'){
-      let title=prompt('Event title');
-      if(!title)throw Error('Title required');
-      let ev={id:uid(),title,start:d().date+'T10:00:00+07:00',end:d().date+'T11:00:00+07:00',links:[]};
-      Object.assign(ev,period(ev));
-      d().events.push(ev);
-    }
-    if(k==='service'){
-      let tid=prompt('Task ID: '+d().tasks.map(t=>t.id+' '+t.type).join(', '));
-      let task=d().tasks.find(t=>t.id===tid);
-      if(!task||!(id==='Transport'&&task.type==='transport'||id==='Home care & nursing'&&['supervision','professional'].includes(task.type)))throw Error('Choose a matching task; remote and companion inquiries are not implemented');
-      ask(task);
-    }
-    if(k==='day')S=D.selectScenario(S,id);
-    if(k==='quickRest'){
-      const dur=Number(id);
-      const slot=W.findRestOptions(d(),'MM',dur)[0];
-      if(!slot)throw Error('No available break slot for '+dur+' min');
-      d().rest=slot;
-    }
-    if(k==='rest'){
-      let r=period(d().rest||{start:d().date+'T13:00:00+07:00',end:d().date+'T13:30:00+07:00'});
-      if(W.validateRestBlock(d(),'MM',r.start,r.end)==='invalid'||![15,30,45,60].includes((Date.parse(r.end)-Date.parse(r.start))/60000))throw Error('Choose valid 15, 30, 45 or 60 minute break');
-      d().rest=r;
-    }
-    if(k==='removeRest')d().rest=null;
-    if(k==='ci'){let fields={};for(let key of ['Sleep','Energy','Stress']){let val=prompt(key+' (optional)',d().ci[key]||'');if(val)fields[key]=val}W.saveCheckIn(d(),'MM',fields)}
-    if(k==='clearCi')W.saveCheckIn(d(),'MM',{});
-  });
-});
-role.onchange=()=>commit(()=>{S.role=role.value});
-day.onchange=()=>commit(()=>{S=D.selectScenario(S,day.value)});
-function route(){let v=location.hash.slice(1);if(['dash','family','calendar','circle','services','handover','wellbeing'].includes(v))commit(()=>S.view=v);page.querySelector('h1')?.focus()}
-window.addEventListener('hashchange',route);
-document.querySelector('.skip-link').onclick=e=>{e.preventDefault();document.querySelector('main').focus()};
-render();
-</script>
+<script src="./care-model.js"></script>
+<script src="./care-app.js"></script>
 </body>
 </html>
