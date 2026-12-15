@@ -1,5 +1,4 @@
 # Care Without Barriers 2050
-
 **GATI 11 · Group 5 · Developer requirements and implementation plan · 11 December 2026**
 
 Care Without Barriers is a family care coordination prototype. The next build must let Chiikawa find the information she needs, identify each responsibility without suitable help, arrange and confirm assistance, and hand over completed and unfinished work.
