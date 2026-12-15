@@ -220,6 +220,9 @@ select { cursor: pointer; }
   font-weight: 620;
 }
 .slot time { display: block; font-size: .68rem; }
+button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 620; text-align: left; cursor: pointer; }
+.slot--action:hover { box-shadow: 0 0 0 2px var(--chula-pink); }
+.slot--action:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; z-index: 1; }
 .slot--work { background: var(--white); border-color: var(--control-border); }
 .slot--gap { background: var(--danger-bg); border: 1px dashed var(--danger); color: var(--danger); }
 .slot--rest { background: var(--warning-bg); border-color: var(--chula-pink); color: var(--warning); }

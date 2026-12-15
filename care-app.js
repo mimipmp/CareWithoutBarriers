@@ -238,13 +238,25 @@
       <h2>Care task details</h2>${taskCards()}`;
   }
 
+  function slotMarkup(row, position, length) {
+    const style = `--position:${position}%;--length:${length}%`;
+    const inner = `${esc(row.label)} <time>${timeRange(row)}</time>`;
+    if (!row.slotAction) return `<span class="slot ${row.style}" style="${style}">${inner}</span>`;
+    const verb = row.slotAction === 'ask' ? 'Review and request help' : 'Confirm assistance period';
+    return `<button type="button" class="slot slot--action ${row.style}" style="${style}" data-a="${row.slotAction}" data-id="${esc(row.id)}"
+      aria-label="${esc(verb + ': ' + row.label + ', ' + timeRange(row))}">${inner}</button>`;
+  }
+
   function calendar() {
     const events = planner() ? day().events : [];
     const rows = [
       ...events.map(event => ({ ...event, label: event.title, style: 'slot--work' })),
       ...currentTasks().filter(task => !task.cancelled).map(task => ({
         ...task, label: task.recipient + ' · ' + task.type,
-        style: planner() && Care.needsCoverage(day(), task) ? 'slot--gap' : ''
+        style: planner() && Care.needsCoverage(day(), task) ? 'slot--gap' : '',
+        // Slots open the same guarded forms as the task cards. Unauthorized roles get a plain slot.
+        slotAction: Care.canAct(state, 'ask', task.id) && Care.needsCoverage(day(), task) ? 'ask'
+          : Care.canAct(state, 'review', task.id) ? 'review' : ''
       }))
     ];
     if (organizer() && day().rest) rows.push({ ...day().rest, label: 'Rest', style: 'slot--rest' });
@@ -252,12 +264,13 @@
     const first = Math.min(8 * 60, ...rows.map(row => toMin(row.start)));
     const last = Math.max(20 * 60, ...rows.map(row => toMin(row.end)));
     const position = value => (value - first) * 100 / (last - first);
-    const timeline = rows.length ? `<section class="schedule"><h2>Schedule overview</h2><div class="timeline">
+    const canAsk = rows.some(row => row.slotAction);
+    const timeline = rows.length ? `<section class="schedule editor-anchor"><h2>Schedule overview</h2>
+      ${canAsk ? '<p class="meta no-print">Select a task slot to review it and request help.</p>' : ''}<div class="timeline">
       <div class="timeline-axis"><div class="timeline-ticks">${[8, 11, 14, 17, 20].map(hour =>
         `<span style="left:${position(hour * 60)}%">${String(hour).padStart(2, '0')}:00</span>`).join('')}</div></div>
       ${rows.map(row => `<div class="timeline-row"><span class="timeline-person">${esc(row.label)}</span><div class="timeline-lane">
-        <span class="slot ${row.style}" style="--position:${position(toMin(row.start))}%;--length:${Math.max(4, position(toMin(row.end)) - position(toMin(row.start)))}%">
-          ${esc(row.label)} <time>${timeRange(row)}</time></span></div></div>`).join('')}</div></section>` : '';
+        ${slotMarkup(row, position(toMin(row.start)), Math.max(4, position(toMin(row.end)) - position(toMin(row.start))))}</div></div>`).join('')}</div></section>` : '';
     return timeline + events.map(event => panel(`<h3>${esc(event.title)}</h3><p>${timeRange(event)}</p>
       ${actions(allowedButton('event', event.id, 'Edit appointment / event'))}`)).join('') + taskCards() + restCard() +
       actions(allowedButton('newTask', '', 'Create task', 'button--primary'), allowedButton('newEvent', '', 'Create event'));
