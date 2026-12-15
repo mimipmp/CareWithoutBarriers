@@ -8,7 +8,31 @@ This handoff brings the agreed Webapp Requirements and the December feature upda
 
 ## Start from the current prototype
 
-Open [index.html](index.html) in a browser. The current app contains the Family Dashboard, Smart Calendar, Care Circle, Find Care, and My Wellbeing. It includes simulated caregiver replies, four demo services, external provider links, a demo role switch, local persistence, print, and reset.
+Open [index.html](index.html) in a browser. The December 15 demonstration now opens a public introduction to Care Without Barriers. Select **Log in** and enter a predefined account to open the existing care workspace. The app retains the Family Dashboard, Family, Smart Calendar, Find Care, Handover and organizer-only My Wellbeing, plus simulated replies, service links, local persistence, print and reset.
+
+### Demo authentication (15 December 2026)
+
+| Username | Password | Account |
+| --- | --- | --- |
+| `organizer` | `gati11+` | Chiikawa (Organizer) |
+| `family_member` | `gati11+` | Family Member |
+| `backup` | `gati11+` | Aunt Noi (Backup) |
+| `driver` | `gati11+` | Driver |
+| `sample_provider` | `gati11+` | Sample Provider |
+
+Usernames are case-insensitive; passwords are exact and case-sensitive. A successful login opens the relevant dashboard, displays the account identity and uses its existing role permissions. The former role selector is removed. **Log out** returns to the public homepage and clears the login session without deleting shared care records.
+
+The fixed account database is in `users.js` and the session functions are in `auth.js`. The session stores only the account ID in browser `sessionStorage`; fictional care records remain shared across demo accounts in `localStorage`. Refreshing a tab retains its authenticated session. Log out before switching accounts. A tab with no valid session cannot navigate into the workspace through the normal application interface.
+
+This is a static demonstration, not production authentication. The credentials and role rules are visible in the frontend source, and browser storage is user-editable. Do not enter real health information or use the prototype to protect access to private records. Care records do not synchronize across devices or browsers.
+
+Run the account and care-model regression tests from the project directory:
+
+```sh
+node --test tests/auth.test.cjs tests/auth-flow.test.cjs tests/care-model.test.cjs care-model_test.cjs
+```
+
+The requirements below describe the earlier December 11 care workflow development; references to the previous role selector describe that earlier design.
 
 Keep the useful parts of the current flow. The app already keeps a sent request pending and clears the corresponding coverage gap when a suitable helper accepts. The next build needs independent care task records, a Family screen, a Handover screen, and reliable recovery when an arrangement fails or changes.
 

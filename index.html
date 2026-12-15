@@ -102,8 +102,10 @@ button, select, .button, .nav-link { touch-action: manipulation; }
 .toolbar-inner, .page, .site-footer { width: 100%; max-width: 88rem; margin-inline: auto; padding-inline: var(--page-pad); }
 .toolbar-inner { display: flex; align-items: center; justify-content: space-between; gap: .65rem 1rem; padding-block: .75rem; }
 .scenario { font-size: .86rem; font-weight: 680; }
-.tools, .actions, .view-as { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; min-width: 0; }
-.view-as label { color: var(--muted); font-size: .84rem; font-weight: 620; }
+.tools, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; min-width: 0; }
+.account-badge { display: grid; min-width: 0; padding: .25rem .65rem; border-inline-start: 1px solid var(--line); line-height: 1.3; }
+.account-badge strong { font-size: .86rem; overflow-wrap: anywhere; }
+.account-badge small { color: var(--muted); font-size: .75rem; }
 select, .button {
   min-height: 44px;
   max-width: 100%;
@@ -293,6 +295,49 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
 .field [aria-invalid=true] { border: 2px solid var(--danger); }
 .service-category { display: table; padding: .25rem .5rem; }
 .handover-entry { padding-block: .65rem; border-top: 1px solid var(--line); }
+.public-screen { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+.public-header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.public-header-inner, .public-content, .public-footer { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: var(--page-pad); }
+.public-header-inner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: .85rem; }
+.public-brand { display: flex; align-items: center; gap: .75rem; text-decoration: none; min-width: 0; }
+.public-brand img { width: 44px; height: 44px; object-fit: contain; flex: 0 0 auto; }
+.public-brand strong { display: block; line-height: 1.17; font-size: 1rem; }
+.public-brand small { color: var(--muted); font-size: .76rem; }
+.public-header-inner > .button { flex-shrink: 0; }
+.public-content { flex: 1; padding-block: clamp(2rem, 5vw, 4.5rem); }
+.hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr); align-items: center; gap: clamp(1.5rem, 5vw, 4rem); }
+.hero h1 { font-size: clamp(2.35rem, 6vw, 4.15rem); max-width: 15ch; }
+.hero-intro { color: var(--muted); max-width: 62ch; margin-top: 1.1rem; font-size: 1.05rem; }
+.hero-tagline { color: var(--ink); font-weight: 650; margin-top: 1rem; font-size: 1.13rem; }
+.hero .actions { margin-top: 1.5rem; }
+.hero-card { background: var(--surface); border: 1px solid var(--line); border-inline-start: 4px solid var(--chula-pink); border-radius: var(--radius); padding: clamp(1.25rem, 3vw, 2rem); }
+.hero-card h2 { margin-bottom: .9rem; }
+.hero-card ul { padding-inline-start: 1.25rem; color: var(--muted); }
+.hero-card li + li { margin-top: .75rem; }
+.public-features { margin-top: clamp(2.5rem, 6vw, 4rem); }
+.public-features > h2 { font-size: 1.65rem; margin-bottom: 1rem; }
+.feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
+.feature-grid .panel p { color: var(--muted); margin-top: .45rem; font-size: .92rem; }
+.public-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .65rem; border-top: 1px solid var(--line); padding-block: 1.1rem; color: var(--muted); font-size: .8rem; }
+.login-content { flex: 1; display: grid; align-items: center; justify-items: center; padding: clamp(1.2rem, 5vw, 3.5rem) var(--page-pad); }
+.login-card { width: 100%; max-width: 28rem; padding: clamp(1.15rem, 4vw, 2.25rem); }
+.login-card h1 { font-size: 2rem; margin-bottom: .55rem; }
+.login-card > p { color: var(--muted); margin-bottom: 1.35rem; }
+.login-form { display: grid; gap: 1rem; }
+.password-control { display: flex; align-items: stretch; gap: .5rem; }
+.password-control input { flex: 1; min-width: 0; }
+.login-error { margin: 0; padding: .7rem .85rem; border: 1px solid var(--pink-line); border-radius: var(--radius); background: var(--danger-bg); color: var(--danger); font-size: .88rem; font-weight: 650; }
+.login-card .back-link { display: inline-block; margin-top: 1rem; font-size: .88rem; font-weight: 650; }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 450px) {
+  .feature-grid { grid-template-columns: minmax(0, 1fr); }
+  .public-brand img { width: 36px; height: 36px; }
+  .public-brand strong { font-size: .9rem; }
+  .public-brand small { font-size: .69rem; }
+}
 @media (max-width: 620px) { .form-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (min-width: 811px) {
   .rail { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: auto; }
@@ -356,8 +401,94 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
 </style>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to main content</a>
-<div class="app">
+<a class="skip-link" href="#home-content">Skip to main content</a>
+<div id="public-home" class="public-screen">
+  <header class="public-header">
+    <div class="public-header-inner">
+      <a class="public-brand" href="#home">
+        <img src="./icon.png" alt="" width="44" height="44">
+        <span><strong>Care Without Barriers</strong><small>2050 · GATI 11, Group 5</small></span>
+      </a>
+      <a class="button button--primary" href="#login">Log in</a>
+    </div>
+  </header>
+  <main class="public-content" id="home-content" tabindex="-1">
+    <section class="hero" aria-labelledby="home-title">
+      <div>
+        <p class="eyebrow">Future Home Hospital · 2050</p>
+        <h1 id="home-title" tabindex="-1">Care Without Barriers 2050</h1>
+        <p class="hero-tagline">Connecting families, caregivers and healthcare services for better care at home.</p>
+        <p class="hero-intro">A family-centered care coordination platform that helps households organize care, share responsibilities and discover existing healthcare services for more accessible support at home.</p>
+        <div class="actions"><a class="button button--primary" href="#login">Log in to your care workspace</a></div>
+      </div>
+      <aside class="hero-card" aria-label="Our vision">
+        <p class="eyebrow">Our vision</p>
+        <h2>Make home healthcare easier to coordinate.</h2>
+        <ul>
+          <li>Know what care is needed, when and by whom.</li>
+          <li>Connect family members, backup caregivers and service providers.</li>
+          <li>Make existing healthcare services more visible and accessible.</li>
+          <li>Support the wellbeing of the people providing care.</li>
+        </ul>
+      </aside>
+    </section>
+    <section class="public-features" aria-labelledby="features-title">
+      <h2 id="features-title">One connected care experience</h2>
+      <div class="feature-grid">
+        <article class="panel"><h3>Family Dashboard</h3><p>Understand family healthcare needs in one place.</p></article>
+        <article class="panel"><h3>Smart Calendar</h3><p>Coordinate appointments and caregiving responsibilities.</p></article>
+        <article class="panel"><h3>Care Coordination</h3><p>Connect family members, backup caregivers and drivers.</p></article>
+        <article class="panel"><h3>Find Care</h3><p>Discover existing healthcare and home care services.</p></article>
+        <article class="panel"><h3>Handover</h3><p>Communicate care progress and outstanding responsibilities.</p></article>
+        <article class="panel"><h3>Caregiver Wellbeing</h3><p>Support caregivers in managing their workload and personal wellbeing.</p></article>
+      </div>
+    </section>
+  </main>
+  <footer class="public-footer">
+    <span>GATI 11 · Group 5 · Chulalongkorn University × Science Tokyo</span>
+    <span>Future Home Hospital 2050 · Concept prototype using fictional data</span>
+  </footer>
+  <noscript><p class="public-content">Enable JavaScript to log in and use the interactive demo.</p></noscript>
+</div>
+<div id="login-screen" class="public-screen" hidden>
+  <header class="public-header">
+    <div class="public-header-inner">
+      <a class="public-brand" href="#home">
+        <img src="./icon.png" alt="" width="44" height="44">
+        <span><strong>Care Without Barriers</strong><small>2050 · GATI 11, Group 5</small></span>
+      </a>
+      <a class="button" href="#home">Home</a>
+    </div>
+  </header>
+  <main class="login-content" id="login-content" tabindex="-1">
+    <section class="panel login-card" aria-labelledby="login-title">
+      <p class="eyebrow">Care workspace</p>
+      <h1 id="login-title" tabindex="-1">Welcome back</h1>
+      <p>Log in to your care coordination workspace.</p>
+      <form id="login-form" class="login-form">
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="password-control">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            <button type="button" id="toggle-password" class="button" aria-controls="login-password" aria-pressed="false">Show</button>
+          </div>
+        </div>
+        <p id="login-error" class="login-error" role="alert" hidden></p>
+        <button type="submit" class="button button--primary">Log in</button>
+      </form>
+      <a class="back-link" href="#home">← Back to home</a>
+    </section>
+  </main>
+  <footer class="public-footer">
+    <span>GATI 11 · Group 5 · Future Home Hospital 2050</span>
+    <span>Demo access only · Do not enter real medical information</span>
+  </footer>
+</div>
+<div class="app" id="care-workspace" hidden>
   <aside class="rail">
     <div class="brand">
       <span class="brand-name" translate="no">Care Without Barriers</span>
@@ -372,12 +503,13 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
         <p class="scenario">Chiikawa’s Family · Tuesday Demo</p>
         <div class="tools">
           <label>Demo day <select id="day"></select></label>
-          <div class="view-as">
-            <label for="role">View as</label>
-            <select id="role" name="role"></select>
+          <div class="account-badge" aria-label="Logged-in account">
+            <strong id="account-name"></strong>
+            <small id="account-role"></small>
           </div>
           <button type="button" class="button button--quiet" data-a="print" hidden>Print View</button>
           <button type="button" class="button button--quiet" data-a="reset" hidden>Reset this demo day</button>
+          <button type="button" class="button" id="logout">Log out</button>
         </div>
       </div>
     </header>
@@ -391,6 +523,8 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
   </div>
 </div>
 <div class="toast" id="feedback" role="status" aria-atomic="true"></div>
+<script src="./users.js"></script>
+<script src="./auth.js"></script>
 <script src="./care-model.js"></script>
 <script src="./care-app.js"></script>
 </body>

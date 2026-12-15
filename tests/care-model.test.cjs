@@ -12,7 +12,7 @@ const day = state => state.scenariosById[state.activeScenarioId];
 
 test('family planning access limits both profile writes and wellbeing access', () => {
   assert.deepEqual(Care.roles.map(role => role.id), ['MM', 'family', 'noi', 'driver', 'provider']);
-  for (const menu of ['dash', 'family', 'calendar', 'circle', 'services', 'handover']) {
+  for (const menu of ['dash', 'family', 'calendar', 'services', 'handover']) {
     assert.equal(Care.canOpen('family', menu), true);
   }
   assert.equal(Care.canOpen('family', 'wellbeing'), false);

@@ -2,12 +2,23 @@
   'use strict';
 
   const Care = globalThis.CareModel;
+  const Auth = globalThis.CareAuth;
   const page = document.querySelector('#page');
   const nav = document.querySelector('#care-nav');
-  const roleSelect = document.querySelector('#role');
   const daySelect = document.querySelector('#day');
   const feedback = document.querySelector('#feedback');
   const resetButton = document.querySelector('[data-a="reset"]');
+  const publicHome = document.querySelector('#public-home');
+  const loginScreen = document.querySelector('#login-screen');
+  const workspace = document.querySelector('#care-workspace');
+  const loginForm = document.querySelector('#login-form');
+  const usernameInput = document.querySelector('#login-username');
+  const passwordInput = document.querySelector('#login-password');
+  const passwordToggle = document.querySelector('#toggle-password');
+  const loginError = document.querySelector('#login-error');
+  const accountName = document.querySelector('#account-name');
+  const accountRole = document.querySelector('#account-role');
+  const skipLink = document.querySelector('.skip-link');
 
   const services = [
     ['Teleconsultation', 'MorDee (หมอดี)', 'Consult doctors and specialists online through the MorDee app.', 'https://mordeeapp.com/en/medical', 'Thailand'],
@@ -50,6 +61,8 @@
   const rolesHome = { noi: 'My Care Tasks', driver: 'My Trips', provider: 'My Service Tasks' };
 
   let state;
+  let account = null;
+  let screen = 'home';
   let rawSaved = null;
   let recoveryNeeded = false;
   let loadMessage = '';
@@ -59,23 +72,45 @@
   let editor;
   let feedbackTimer;
 
-  try {
-    rawSaved = localStorage.getItem(Care.storageKey);
-    const previous = rawSaved === null ? localStorage.getItem('cwb2050:v2') : null;
-    const legacy = rawSaved === null && previous === null ? localStorage.getItem('cwb2050') : null;
-    state = Care.restore(JSON.parse(rawSaved ?? previous), JSON.parse(legacy));
-    if (rawSaved === null && (previous !== null || legacy !== null)) {
-      try {
-        const migrated = JSON.stringify(state);
-        localStorage.setItem(Care.storageKey, migrated);
-        rawSaved = migrated;
-      } catch {
-        loadMessage = 'The earlier demo was loaded. Changes can be kept once browser storage is available.';
+  function sessionStore() {
+    try { return window.sessionStorage; } catch { return null; }
+  }
+
+  const sessionUser = () => Auth.currentUser(sessionStore());
+  const hasActiveSession = () => !!account && !!state && sessionUser()?.id === account.id && state.role === account.roleId;
+
+  function serializeCare(value) {
+    // Saved care records are shared across demo accounts, never an identity source.
+    const { role, view, ...data } = value;
+    return JSON.stringify(data);
+  }
+
+  function loadCare(user) {
+    rawSaved = null;
+    recoveryNeeded = false;
+    loadMessage = '';
+    category = 'All';
+    country = 'All';
+    try {
+      rawSaved = localStorage.getItem(Care.storageKey);
+      const previous = rawSaved === null ? localStorage.getItem('cwb2050:v2') : null;
+      const legacy = rawSaved === null && previous === null ? localStorage.getItem('cwb2050') : null;
+      state = Care.restore(JSON.parse(rawSaved ?? previous), JSON.parse(legacy));
+      if (rawSaved === null && (previous !== null || legacy !== null)) {
+        try {
+          const migrated = serializeCare(state);
+          localStorage.setItem(Care.storageKey, migrated);
+          rawSaved = migrated;
+        } catch {
+          loadMessage = 'The earlier demo was loaded. Changes can be kept once browser storage is available.';
+        }
       }
+    } catch {
+      recoveryNeeded = true;
+      state = Care.fresh();
     }
-  } catch {
-    recoveryNeeded = true;
-    state = { ...Care.fresh(), role: null };
+    state.role = user.roleId;
+    state.view = 'dash';
   }
 
   const day = () => Care.dayOf(state);
@@ -108,6 +143,7 @@
   }
 
   function save(change) {
+    if (!hasActiveSession()) throw new Error('Your login session has ended. Log in again.');
     let current;
     try {
       current = localStorage.getItem(Care.storageKey);
@@ -117,7 +153,9 @@
     if (rawSaved !== current) throw new Error('The demo changed in another tab. Review that tab before saving here.');
     const draft = JSON.parse(JSON.stringify(state));
     const next = change(draft) || draft;
-    const serialized = JSON.stringify(next);
+    next.role = account.roleId;
+    if (!Care.canOpen(next.role, next.view)) next.view = 'dash';
+    const serialized = serializeCare(next);
     try {
       localStorage.setItem(Care.storageKey, serialized);
     } catch {
@@ -133,7 +171,6 @@
       syncUrl();
       render(true);
     } catch (error) {
-      roleSelect.value = state.role || '';
       daySelect.value = state.activeScenarioId;
       syncUrl();
       say(error.message);
@@ -146,14 +183,12 @@
 
   function syncUrl() {
     if (location.hash === '#' + state.view) return;
-    if (!location.hash && state.view === 'dash') return;
     history.replaceState(null, '', '#' + state.view);
   }
 
   function chrome() {
-    roleSelect.innerHTML = (state.role ? '' : '<option disabled value="">Choose a demo role</option>') +
-      Care.roles.map(role => option(role.id, role.label, state.role)).join('');
-    roleSelect.value = state.role || '';
+    accountName.textContent = account.displayName;
+    accountRole.textContent = account.role;
     daySelect.value = state.activeScenarioId;
     daySelect.disabled = recoveryNeeded || !state.role;
     resetButton.hidden = recoveryNeeded || !Care.canAct(state, 'reset');
@@ -380,13 +415,16 @@
 
   const viewRenderers = { dash: dashboard, family, calendar, circle: careCircle, services: findCare, handover, wellbeing };
   function render(focus = false) {
+    if (!hasActiveSession()) {
+      showPublic('home', focus);
+      return;
+    }
     editor = null;
     chrome();
     if (recoveryNeeded) {
-      page.innerHTML = '<h1 tabindex="-1">Storage recovery required</h1><p>Saved demo data could not be opened. Choose Chiikawa to start a fresh demo.</p>' +
+      page.innerHTML = '<h1 tabindex="-1">Storage recovery required</h1><p>Saved demo data could not be opened. ' +
+        (organizer() ? 'Reset the demo storage to start again.' : 'Log out and ask the organizer to reset demo storage.') + '</p>' +
         actions(allowedButton('recover', '', 'Reset storage', 'button--danger'));
-    } else if (!state.role) {
-      page.innerHTML = '<h1 tabindex="-1">Choose a demo role</h1><p>Select a role in View as to open its care workspace.</p>';
     } else {
       const scenario = Care.scenarios[state.activeScenarioId];
       const view = pageFor(state.view);
@@ -642,6 +680,7 @@
   function submitForm(event) {
     if (!editor || event.target !== editor.form) return;
     event.preventDefault();
+    if (!requireSession()) return;
     const { form, context } = editor;
     clearFormErrors(form);
     const fields = Object.fromEntries(new FormData(form));
@@ -665,31 +704,88 @@
   }
 
   function chooseDay(value) {
-    if (!Object.hasOwn(Care.scenarios, value) || recoveryNeeded || !state.role) return;
+    if (!requireSession() || !Object.hasOwn(Care.scenarios, value) || recoveryNeeded) return;
     changeContext(draft => { draft.activeScenarioId = value; });
   }
 
-  function pickRole(value) {
-    if (!Care.roles.some(role => role.id === value)) return;
-    if (recoveryNeeded) {
-      state.role = value;
-      render(true);
-      return;
-    }
-    changeContext(draft => {
-      draft.role = value;
-      if (!Care.canOpen(value, draft.view)) draft.view = 'dash';
-    });
+  function clearLoginError() {
+    loginError.textContent = '';
+    loginError.hidden = true;
+    usernameInput.removeAttribute('aria-invalid');
+    passwordInput.removeAttribute('aria-invalid');
   }
 
-  function route() {
-    if (recoveryNeeded || !state.role) return;
-    const view = pageFor(location.hash.slice(1) || 'dash');
-    if (state.view === view) {
-      syncUrl();
+  function resetLoginForm() {
+    loginForm.reset();
+    passwordInput.type = 'password';
+    passwordToggle.textContent = 'Show';
+    passwordToggle.setAttribute('aria-pressed', 'false');
+    clearLoginError();
+  }
+
+  function clearWorkspace() {
+    workspace.hidden = true;
+    editor = null;
+    page.replaceChildren();
+    nav.replaceChildren();
+    accountName.textContent = '';
+    accountRole.textContent = '';
+    document.querySelector('.scenario').textContent = '';
+    clearTimeout(feedbackTimer);
+    feedback.textContent = '';
+    account = null;
+    state = null;
+    rawSaved = null;
+    recoveryNeeded = false;
+    loadMessage = '';
+  }
+
+  function showPublic(destination, focus = true) {
+    const target = destination === 'login' ? 'login' : 'home';
+    const changed = screen !== target;
+    clearWorkspace();
+    screen = target;
+    publicHome.hidden = target !== 'home';
+    loginScreen.hidden = target !== 'login';
+    if (changed) resetLoginForm();
+    skipLink.href = target === 'login' ? '#login-content' : '#home-content';
+    if (location.hash !== '#' + target) history.replaceState(null, '', '#' + target);
+    if (focus && changed) document.querySelector(target === 'login' ? '#login-title' : '#home-title').focus();
+  }
+
+  function requireSession() {
+    if (hasActiveSession()) return true;
+    route(true);
+    return false;
+  }
+
+  function route(focus = true) {
+    const user = sessionUser();
+    const requested = location.hash.slice(1);
+    if (!user || !Care.roles.some(role => role.id === user.roleId)) {
+      showPublic(requested === 'login' ? 'login' : 'home', focus);
       return;
     }
-    changeContext(draft => { draft.view = view; });
+    const entering = !account || account.id !== user.id || !state || screen !== 'workspace';
+    if (entering) {
+      clearWorkspace();
+      account = user;
+      loadCare(user);
+    }
+    screen = 'workspace';
+    publicHome.hidden = true;
+    loginScreen.hidden = true;
+    workspace.hidden = false;
+    skipLink.href = '#main-content';
+    const view = recoveryNeeded ? 'dash' : pageFor(requested || 'dash');
+    const changed = state.view !== view;
+    state.view = view;
+    syncUrl();
+    if (entering || changed) render(focus);
+    if (loadMessage) {
+      say(loadMessage);
+      loadMessage = '';
+    }
   }
 
   function quickRest(value) {
@@ -705,7 +801,7 @@
 
   document.addEventListener('click', event => {
     const trigger = event.target.closest('[data-a]');
-    if (!trigger) return;
+    if (!trigger || !workspace.contains(trigger) || !requireSession()) return;
     const { a, id } = trigger.dataset;
     switch (a) {
       case 'close-form':
@@ -751,16 +847,51 @@
       closeForm();
     }
   });
-  roleSelect.addEventListener('change', () => pickRole(roleSelect.value));
+  loginForm.addEventListener('submit', event => {
+    event.preventDefault();
+    clearLoginError();
+    try {
+      const user = Auth.login(sessionStore(), usernameInput.value, passwordInput.value);
+      if (!user) {
+        loginError.textContent = 'Incorrect username or password. Please try again.';
+        loginError.hidden = false;
+        usernameInput.setAttribute('aria-invalid', 'true');
+        passwordInput.setAttribute('aria-invalid', 'true');
+        passwordInput.value = '';
+        passwordInput.focus();
+        return;
+      }
+      resetLoginForm();
+      history.replaceState(null, '', '#dash');
+      route(true);
+    } catch (error) {
+      loginError.textContent = error.message;
+      loginError.hidden = false;
+    }
+  });
+  loginForm.addEventListener('input', clearLoginError);
+  passwordToggle.addEventListener('click', () => {
+    const showing = passwordInput.type === 'password';
+    passwordInput.type = showing ? 'text' : 'password';
+    passwordToggle.textContent = showing ? 'Hide' : 'Show';
+    passwordToggle.setAttribute('aria-pressed', String(showing));
+  });
+  document.querySelector('#logout').addEventListener('click', () => {
+    try {
+      Auth.logout(sessionStore());
+      resetLoginForm();
+      showPublic('home', true);
+    } catch (error) {
+      say(error.message);
+    }
+  });
   daySelect.innerHTML = Object.values(Care.scenarios).map(item => option(item.id, item.weekday)).join('');
   daySelect.addEventListener('change', () => chooseDay(daySelect.value));
-  window.addEventListener('hashchange', route);
-  document.querySelector('.skip-link').addEventListener('click', event => {
+  window.addEventListener('hashchange', () => route(true));
+  window.addEventListener('pageshow', () => route(false));
+  skipLink.addEventListener('click', event => {
     event.preventDefault();
-    document.querySelector('#main-content').focus();
+    document.querySelector(screen === 'login' ? '#login-content' : screen === 'workspace' ? '#main-content' : '#home-content').focus();
   });
-  state.view = pageFor(location.hash ? location.hash.slice(1) : state.view);
-  syncUrl();
-  render();
-  if (loadMessage) say(loadMessage);
+  route(false);
 })();

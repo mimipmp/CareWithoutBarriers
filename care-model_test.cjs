@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const Care = require('../care-model.js');
+const Care = require('./care-model.js');
 
 function act(state, action, id = '', values = {}, context = {}) {
   return Care.apply(state, {
