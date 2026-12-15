@@ -10,23 +10,14 @@
   const resetButton = document.querySelector('[data-a="reset"]');
 
   const services = [
-    ['Teleconsultation', 'MorDee (หมอดี)', 'Consult doctors and specialists online through the MorDee app.', 'https://mordeeapp.com/en/medical', 'Thailand'],
-    ['Teleconsultation', 'BeDee by BDMS', 'Book an online video consultation with a doctor through the BeDee app.', 'https://www.bedee.com/teleconsultation', 'Thailand'],
-    ['Home care & nursing', 'Health at Home', 'Find an in-home caregiver to help an older adult or patient with daily activities and supervision.', 'https://healthathome.in.th/', 'Thailand'],
-    ['Home care & nursing', 'Samitivej Care Plus @ Home — Srinakarin', 'Arrange home nursing visits for specific services such as wound care or blood collection.', 'https://www.samitivejhospitals.com/th/page/samitivej-care-home-snh', 'Thailand'],
-    ['Transport', 'Welcab Together', 'Rent a wheelchair van with a driver for planned hospital visits and other trips.', 'https://welcabtogether.com/wheelchair-van/', 'Thailand'],
-    ['Transport', 'SkyLife Welcab', 'Arrange a vehicle with a driver and wheelchair lift for travel to a scheduled appointment.', 'https://skylife.co.th/%E0%B8%A3%E0%B8%96-welcab/', 'Thailand'],
-    ['Caregiver support', 'Alzheimer’s Disease and Related Disorders Association (สมาคมผู้ดูแลผู้ป่วยสมองเสื่อม)', 'Find advice, resources, and support activities for families caring for someone with dementia.', 'https://www.azthai.org/', 'Thailand'],
-    ['Caregiver support', 'Thai Elderly Care — Department of Older Persons', 'Explore an 18-hour online course on basic elder care for family caregivers and volunteers.', 'https://thaielderlycare.dop.go.th/about', 'Thailand'],
-    ['Teleconsultation', 'Japan International Clinic', 'Information about the clinic’s English-language care and online consultation options.', 'https://japan-international-clinic.com/en/', 'Japan'],
-    ['Teleconsultation', 'Globe Clinic — Online Consultation', 'Information about booking an online consultation with Globe Clinic.', 'https://www.globe-clinic.jp/online-consultation/', 'Japan'],
-    ['Home care & nursing', 'Nichii Care — Home Care', 'Information about home care services from Nichii.', 'https://www.nichii-kaigo.jp/service/homecare/', 'Japan'],
-    ['Home care & nursing', 'Sompo Care — Home Nursing', 'Information about in-home nursing care from Sompo Care.', 'https://www.sompocare.com/service/zaitaku/care/home-nursing/', 'Japan'],
-    ['Transport', 'Nihon Kotsu Taxi — Accessible Taxi', 'Information about taxi services for passengers with disabilities.', 'https://www.nihon-kotsu-taxi.jp/barrier/disability/', 'Japan'],
-    ['Transport', 'Uber Assist (Japan)', 'Information about Uber rides with extra assistance for riders who need it.', 'https://www.uber.com/jp/en/ride/assist/', 'Japan'],
-    ['Caregiver support', 'Alzheimer’s Association Japan (認知症の人と家族の会)', 'Find support and resources for people with dementia and their families.', 'https://alzheimer.or.jp/', 'Japan'],
-    ['Caregiver support', 'Japan Carers Association (日本ケアラー連盟)', 'Find information and advocacy resources for family carers.', 'https://carersjapan.com/', 'Japan'],
-    ['Caregiver support', 'Community General Support Centres (地域包括支援センター)', 'Official Ministry of Health, Labour and Welfare information about local centres that advise older residents and their carers.', 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000076236_00003.html', 'Japan']
+    ['Teleconsultation', 'MorDee (หมอดี)', 'Consult doctors and specialists online through the MorDee app.', 'https://mordeeapp.com/en/medical'],
+    ['Teleconsultation', 'BeDee by BDMS', 'Book an online video consultation with a doctor through the BeDee app.', 'https://www.bedee.com/teleconsultation'],
+    ['Home care & nursing', 'Health at Home', 'Find an in-home caregiver to help an older adult or patient with daily activities and supervision.', 'https://healthathome.in.th/'],
+    ['Home care & nursing', 'Samitivej Care Plus @ Home — Srinakarin', 'Arrange home nursing visits for specific services such as wound care or blood collection.', 'https://www.samitivejhospitals.com/th/page/samitivej-care-home-snh'],
+    ['Transport', 'Welcab Together', 'Rent a wheelchair van with a driver for planned hospital visits and other trips.', 'https://welcabtogether.com/wheelchair-van/'],
+    ['Transport', 'SkyLife Welcab', 'Arrange a vehicle with a driver and wheelchair lift for travel to a scheduled appointment.', 'https://skylife.co.th/%E0%B8%A3%E0%B8%96-welcab/'],
+    ['Caregiver support', 'Alzheimer’s Disease and Related Disorders Association (สมาคมผู้ดูแลผู้ป่วยสมองเสื่อม)', 'Find advice, resources, and support activities for families caring for someone with dementia.', 'https://www.azthai.org/'],
+    ['Caregiver support', 'Thai Elderly Care — Department of Older Persons', 'Explore an 18-hour online course on basic elder care for family caregivers and volunteers.', 'https://thaielderlycare.dop.go.th/about']
   ];
   const categories = ['All', 'Teleconsultation', 'Home care & nursing', 'Transport', 'Caregiver support'];
   const categoryColors = {
@@ -44,7 +35,7 @@
     ['In progress', 'active'],
     ['Awaiting reply', 'warning'], ['Requires review', 'warning'], ['Partly completed', 'warning'], ['Uncertain', 'warning'],
     ['Accepted', 'success'], ['Coverage confirmed', 'success'], ['Confirmed', 'success'], ['Completed', 'success'], ['Reserved', 'success'],
-    ['Needs coverage', 'danger'], ['No break planned', 'neutral'], ['Declined', 'danger'], ['Not suitable', 'danger'], ['Not completed', 'danger']
+    ['Needs coverage', 'danger'], ['Declined', 'danger'], ['Not suitable', 'danger'], ['Not completed', 'danger']
   ]);
   const rolesHome = { noi: 'My Care Tasks', driver: 'My Trips', provider: 'My Service Tasks' };
 
@@ -53,8 +44,6 @@
   let recoveryNeeded = false;
   let loadMessage = '';
   let category = 'All';
-  let country = 'All';
-  const countries = ['All', 'Thailand', 'Japan'];
   let editor;
   let feedbackTimer;
 
@@ -86,8 +75,8 @@
   })[ch]);
   const panel = body => '<article class="panel">' + body + '</article>';
   const chip = (key, label = key) => `<span class="status status--${statusTone.get(key) || 'neutral'}">${esc(label)}</span>`;
-  const button = (action, id, label, className = '', accessibleName = '') =>
-    `<button type="button" class="button ${className}" data-a="${action}" data-id="${esc(id)}"${accessibleName ? ' aria-label="' + esc(label + ' ' + accessibleName) + '"' : ''}>${esc(label)}</button>`;
+  const button = (action, id, label, className = '') =>
+    `<button type="button" class="button ${className}" data-a="${action}" data-id="${esc(id)}">${esc(label)}</button>`;
   const allowedButton = (action, id, label, className) =>
     Care.canAct(state, action, id) ? button(action, id, label, className) : '';
   const actions = (...items) => items.some(Boolean) ? '<div class="actions no-print">' + items.filter(Boolean).join('') + '</div>' : '';
@@ -140,7 +129,6 @@
   }
 
   function pageFor(view) {
-    if (view === 'circle') view = 'calendar';
     return Care.canOpen(state.role, view) ? view : 'dash';
   }
 
@@ -191,7 +179,7 @@
         status += ' ' + chip('Requires review');
         note = task.hold ? 'The appointment changed. Review the assistance period.' : 'Review arrangements from the earlier provider records.';
       } else if (Care.coverage(day(), task).length > 1) {
-        note = 'More than one helper has confirmed. Review the arrangements under Care requests.';
+        note = 'More than one helper has confirmed. Review the arrangements in Care Circle.';
       }
     } else {
       const request = requestById(task.requestId);
@@ -222,7 +210,7 @@
     if (!planner()) {
       const pending = currentRequests().filter(request => request.status === 'pending' && !request.needsReview).length;
       return `<section class="panel"><h2>Requests awaiting your reply</h2><p>${pending}</p>
-        <a class="button" href="#calendar">Open Smart Calendar</a></section>${taskCards()}`;
+        <a class="button" href="#circle">Open Care Circle</a></section>${taskCards()}`;
     }
     const gaps = day().tasks.filter(task => Care.needsCoverage(day(), task));
     const pending = currentRequests().filter(request => request.status === 'pending' && !request.needsReview).length;
@@ -240,7 +228,7 @@
       <ul class="agenda">${agenda.map(item => `<li class="agenda-item"><span class="agenda-time">${timeRange(item)}</span>
         <span class="agenda-name">${esc(item.title || item.recipient + ' · ' + item.type)}</span>
         ${item.type ? coverageChip(item) || chip(item.progress) : ''}</li>`).join('')}</ul>
-        <div class="actions no-print"><a class="button" href="#calendar">Request Help</a><a class="button" href="#services">Find a Service</a></div></section>
+        <div class="actions no-print"><a class="button" href="#circle">Find a Caregiver</a><a class="button" href="#services">Find a Service</a></div></section>
       <section class="panel"><h2>Household</h2><ul class="compact-list">${Care.profilesFor(day(), state.role).map(profile =>
         `<li class="member"><span class="initials">${esc(profile.name.slice(0, 2).toUpperCase())}</span>
         <div><strong>${esc(profile.name)}</strong><p class="meta">${esc(profile.relationship || profile.sharedSummary)}</p></div></li>`).join('')}</ul>
@@ -248,57 +236,28 @@
       <h2>Care task details</h2>${taskCards()}`;
   }
 
-  let selectedSlot = null;
-
-  function slotMarkup(row, position, length) {
-    const key = row.kind + ':' + row.id;
-    const selected = selectedSlot?.dayId === day().id && selectedSlot.role === state.role && selectedSlot.key === key;
-    return `<button type="button" class="slot slot--action ${row.style}" style="--position:${position}%;--length:${length}%"
-      data-a="slot" data-id="${esc(key)}" aria-pressed="${selected}"
-      aria-label="${esc(row.label + ', ' + timeRange(row) + '. Show details and actions')}">${esc(row.label)} <time>${timeRange(row)}</time></button>`;
-  }
-
-  function slotDetail() {
-    if (!selectedSlot || selectedSlot.dayId !== day().id || selectedSlot.role !== state.role) return '';
-    const [kind, id] = selectedSlot.key.split(':');
-    let body = '';
-    if (kind === 'task') {
-      const task = currentTasks().find(item => item.id === id && !item.cancelled);
-      body = task ? taskCard(task) : '';
-    } else if (kind === 'event' && planner()) {
-      const event = day().events.find(item => item.id === id);
-      body = event ? panel(`<h3>${esc(event.title)}</h3><p>${timeRange(event)}</p>
-        ${actions(allowedButton('event', event.id, 'Edit appointment / event'))}`) : '';
-    } else if (kind === 'rest' && organizer() && day().rest) {
-      body = panel(`<h3>Rest block</h3><p>${timeRange(day().rest)} · ${chip(restLabel())}</p>
-        ${actions(allowedButton('rest', '', 'Edit break'), allowedButton('removeRest', '', 'Remove break'))}`);
-    }
-    return `<section class="slot-detail editor-anchor" aria-label="Selected time slot" tabindex="-1">${body ||
-      '<p class="meta">This slot is no longer available.</p>'}</section>`;
-  }
-
   function calendar() {
     const events = planner() ? day().events : [];
     const rows = [
-      ...events.map(event => ({ ...event, kind: 'event', label: event.title, style: 'slot--work' })),
+      ...events.map(event => ({ ...event, label: event.title, style: 'slot--work' })),
       ...currentTasks().filter(task => !task.cancelled).map(task => ({
-        ...task, kind: 'task', label: task.recipient + ' · ' + task.type,
+        ...task, label: task.recipient + ' · ' + task.type,
         style: planner() && Care.needsCoverage(day(), task) ? 'slot--gap' : ''
       }))
     ];
-    if (organizer() && day().rest) rows.push({ ...day().rest, id: 'rest', kind: 'rest', label: 'Rest', style: 'slot--rest' });
+    if (organizer() && day().rest) rows.push({ ...day().rest, label: 'Rest', style: 'slot--rest' });
     const toMin = value => Number(value.slice(11, 13)) * 60 + Number(value.slice(14, 16));
     const first = Math.min(8 * 60, ...rows.map(row => toMin(row.start)));
     const last = Math.max(20 * 60, ...rows.map(row => toMin(row.end)));
     const position = value => (value - first) * 100 / (last - first);
-    const timeline = rows.length ? `<section class="schedule"><h2>Schedule overview</h2>
-      <p class="meta no-print">Select any time slot to see its details and actions.</p><div class="timeline">
+    const timeline = rows.length ? `<section class="schedule"><h2>Schedule overview</h2><div class="timeline">
       <div class="timeline-axis"><div class="timeline-ticks">${[8, 11, 14, 17, 20].map(hour =>
         `<span style="left:${position(hour * 60)}%">${String(hour).padStart(2, '0')}:00</span>`).join('')}</div></div>
       ${rows.map(row => `<div class="timeline-row"><span class="timeline-person">${esc(row.label)}</span><div class="timeline-lane">
-        ${slotMarkup(row, position(toMin(row.start)), Math.max(4, position(toMin(row.end)) - position(toMin(row.start))))}</div></div>`).join('')}</div></section>`
-      : panel('No scheduled items for this demo day.');
-    return timeline + slotDetail() + requestsSection() +
+        <span class="slot ${row.style}" style="--position:${position(toMin(row.start))}%;--length:${Math.max(4, position(toMin(row.end)) - position(toMin(row.start)))}%">
+          ${esc(row.label)} <time>${timeRange(row)}</time></span></div></div>`).join('')}</div></section>` : '';
+    return timeline + events.map(event => panel(`<h3>${esc(event.title)}</h3><p>${timeRange(event)}</p>
+      ${actions(allowedButton('event', event.id, 'Edit appointment / event'))}`)).join('') + taskCards() + restCard() +
       actions(allowedButton('newTask', '', 'Create task', 'button--primary'), allowedButton('newEvent', '', 'Create event'));
   }
 
@@ -335,13 +294,13 @@
         allowedButton('cancel', request.id, 'Cancel arrangement'), allowedButton('retry', request.id, 'Retry')) : ''}`);
   }
 
-  function requestsSection() {
+  function careCircle() {
     const requests = currentRequests().map(request => requestCard(request)).join('');
     let history = '';
     if (planner() && day().legacy.length) history = panel('<h3>Earlier Tuesday activity</h3><p class="meta">Historical · requires review</p><p>' +
       esc(JSON.stringify(day().legacy)) + '</p>');
-    return `<section class="stack"><h2>${planner() ? 'Care requests' : 'My requests'}</h2>` +
-      (requests || panel('No requests for this demo day.')) + actions(allowedButton('availability', '', 'Update my availability')) + history + '</section>';
+    return taskCards() + `<h2>${planner() ? 'Care requests' : 'My requests'}</h2>` +
+      (requests || panel('No requests for this demo day.')) + actions(allowedButton('availability', '', 'Update my availability')) + history;
   }
 
   function categoryTag(value) {
@@ -353,10 +312,8 @@
     const inCategory = item => category === 'All' || item[0] === category;
     const filters = categories.map(value =>
       `<button type="button" class="button filter" data-a="filter" data-id="${value}" aria-pressed="${category === value}">${value}</button>`).join('');
-    const countryFilters = countries.map(value =>
-      `<button type="button" class="button filter" data-a="country" data-id="${value}" aria-pressed="${country === value}">${value === 'All' ? 'All countries' : value}</button>`).join('');
-    const publicCards = services.filter(item => inCategory(item) && (country === 'All' || item[4] === country)).map(([type, name, description, url, place]) =>
-      panel(`<h3>${esc(name)}</h3>${categoryTag(type)}<p class="meta">Country: ${esc(place)}</p><p>${esc(description)}</p>
+    const publicCards = services.filter(inCategory).map(([type, name, description, url]) =>
+      panel(`<h3>${esc(name)}</h3>${categoryTag(type)}<p>${esc(description)}</p>
         <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Visit website for ${esc(name)} (opens in a new tab)">Visit website ↗</a>`)).join('');
     const samples = planner() ? `<h2 class="section-space">Sample services · simulated</h2><div class="service-grid">
       ${demoServices.filter(inCategory).map(([type, name]) => panel(`<h3>${name}</h3>${categoryTag(type)}
@@ -366,10 +323,9 @@
       (category === 'All' || request.service === category)) : [];
     const activity = inquiries.length ? `<section class="stack"><h2 class="section-space">Simulated inquiry status</h2>
       ${inquiries.map(request => requestCard(request, false)).join('')}
-      <div class="no-print"><a class="button" href="#calendar">Manage inquiries in Smart Calendar</a></div></section>` : '';
-    return `<div class="filters no-print" role="group" aria-label="Country">${countryFilters}</div>
-      <div class="filters no-print" role="group" aria-label="Service categories">${filters}</div>
-      <h2>Provider websites and resources</h2><div class="service-grid">${publicCards || panel('No listings for this country and category.')}</div>${samples}${activity}
+      <div class="no-print"><a class="button" href="#circle">Manage inquiries in Care Circle</a></div></section>` : '';
+    return `<div class="filters no-print" aria-label="Service categories">${filters}</div>
+      <h2>Provider websites and resources</h2><div class="service-grid">${publicCards}</div>${samples}${activity}
       <h2 class="section-space">Emergency numbers</h2><p>Use the number for the country you are in.</p>
       ${panel('<h3>Thailand</h3><p>Medical emergency / ambulance <a href="tel:1669">1669</a> · Police <a href="tel:191">191</a> · Fire and rescue <a href="tel:199">199</a></p><h3>Japan</h3><p>Fire or ambulance <a href="tel:119">119</a> · Police <a href="tel:110">110</a></p><p class="meta">Source: supplied requirements, checked 11 December 2026 (Thailand government/BMA; JNTO/FDMA).</p>')}`;
   }
@@ -384,81 +340,30 @@
         record.tasks.filter(item => item.followUpTo?.dayId === day().id && item.followUpTo.taskId === task.id)) : [];
       return panel(`<h3>${esc(task.recipient)} · ${esc(task.type)}</h3><p>${chip(task.progress || 'Not started')}</p>
         ${!planner() && task.instructions ? '<p><strong>Shared instructions</strong> · ' + esc(task.instructions) + '</p>' : ''}
-        ${task.progress !== 'Completed' ? '<p>Remaining work needs review.</p>' : '<p class="meta">Handover completed. It can only be completed once, so no further outcome can be recorded.</p>'}${entries}
+        ${task.progress !== 'Completed' ? '<p>Remaining work needs review.</p>' : ''}${entries}
         ${followUps.map(item => `<p class="meta">Follow-up · ${esc(item.start.slice(0, 10))} · ${timeRange(item)}</p>`).join('')}
         ${actions(allowedButton('report', task.id, 'Record outcome / correction'), allowedButton('follow', task.id, 'Add follow-up'))}`);
     }).join('') || panel('No shared handover records.');
   }
 
-  const minutesText = total => {
-    const hours = Math.floor(total / 60);
-    const rest = total % 60;
-    return hours && rest ? hours + ' h ' + rest + ' min' : hours ? hours + ' h' : rest + ' min';
-  };
-
   function wellbeing() {
-    const rows = Care.weekSummary(state, state.role);
-    const today = rows.find(row => row.id === day().id) || { confirmed: 0, open: 0, rest: 0 };
-    const scenario = Care.scenarios[day().id];
-    const rest = day().rest;
-    const needsHelp = rest && restLabel() !== 'Reserved';
-
-    const metrics = `<dl class="metrics">
-      <div class="metric"><dt>Care with a confirmed helper</dt><dd>${minutesText(today.confirmed)}</dd></div>
-      <div class="metric"><dt>Care still needing a helper</dt><dd>${today.open}</dd></div>
-      <div class="metric"><dt>Rest reserved</dt><dd>${minutesText(today.rest)}</dd></div></dl>`;
-
+    const week = Care.weekSummary(state, state.role).map(row =>
+      panel(`<h3>${Care.scenarios[row.id].weekday}</h3><p>${row.confirmed} min confirmed care · ${row.open} open · ${row.rest} min rest</p>
+        ${actions(button('day', row.id, 'Open ' + Care.scenarios[row.id].weekday))}`)).join('');
     const quick = Care.durations.map(duration => {
       const slot = Care.restOptions(day(), duration)[0];
-      return slot ? button('quickRest', String(duration), duration + ' min · ' + timeRange(slot)) : '';
+      return slot ? button('quickRest', String(duration), duration + ' min (' + timeRange(slot) + ')') : '';
     });
-    const breakText = !rest ? 'You have no break planned for this day. Choose a quick option or set your own time.'
-      : needsHelp ? 'This break overlaps care that still needs a helper, so it is not protected yet. Ask for help, or move the break to a free time.'
-      : 'Your break is reserved and does not overlap any care or commitment.';
-    const breakCard = `<section class="panel editor-anchor"><div class="panel-head"><h3>Plan a break</h3>${rest ? chip(restLabel()) : chip('No break planned')}</div>
-      ${rest ? '<p><strong>' + timeRange(rest) + '</strong> · Thailand time</p>' : ''}<p>${breakText}</p>
-      ${quick.some(Boolean) ? '<p class="meta no-print">Earliest free times on this day</p>' : ''}
-      ${actions(...quick, button('rest', '', rest ? 'Change break time' : 'Choose my own time'),
-        rest ? button('removeRest', '', 'Remove break') : '')}
-      ${needsHelp ? '<div class="actions no-print"><a class="button button--primary" href="#calendar">Ask for help in Smart Calendar</a></div>' : ''}</section>`;
-
-    const emptyDay = !today.confirmed && !today.open
-      ? '<p class="meta">No hands-on care is scheduled on this day. It is a good day to plan a break or review the week.</p>' : '';
-
-    const weekRows = rows.map(row => {
-      const info = Care.scenarios[row.id];
-      const here = row.id === day().id;
-      return `<tr${here ? ' aria-current="true" class="week-current"' : ''}>
-        <th scope="row"><strong>${info.weekday}</strong><span class="meta">${esc(info.date.slice(5))}</span></th>
-        <td>${minutesText(row.confirmed)}</td>
-        <td>${row.open ? chip('Needs coverage', row.open + ' open') : '<span class="meta">None</span>'}</td>
-        <td>${minutesText(row.rest)}</td>
-        <td class="no-print">${here ? '<span class="meta">Viewing</span>' : button('day', row.id, 'View', '', info.weekday)}</td></tr>`;
-    }).join('');
-    const week = `<section><h2>This week</h2><div class="table-wrap"><table class="week-table">
-      <caption class="meta">Care times come from confirmed helpers only. “Open” means a care task still needs a helper.</caption>
-      <thead><tr><th scope="col">Day</th><th scope="col">Care covered</th><th scope="col">Open care</th><th scope="col">Rest</th><th scope="col" class="no-print"><span class="visually-hidden">Open day</span></th></tr></thead>
-      <tbody>${weekRows}</tbody></table></div></section>`;
-
-    const current = Object.entries(day().ci).filter(([, value]) => value);
-    const history = Object.values(state.scenariosById).map(item => {
-      const entries = Object.entries(item.ci).filter(([, value]) => value);
-      return `<li><strong>${esc(Care.scenarios[item.id].weekday)}</strong> · ${entries.length
-        ? esc(entries.map(([key, value]) => key + ' ' + value).join(' · ')) : '<span class="meta">Not recorded</span>'}</li>`;
-    }).join('');
-    const checkIn = `<section class="panel editor-anchor no-print"><div class="panel-head"><h3>My check-in for ${scenario.weekday}</h3>
-      <span class="meta">Private · only you can see this</span></div>
-      ${current.length ? '<p>' + esc(current.map(([key, value]) => key + ': ' + value).join(' · ')) + '</p>'
-        : '<p>You have not recorded a check-in for this day. Sleep, energy and stress are all optional.</p>'}
-      ${actions(button('ci', '', current.length ? 'Edit check-in' : 'Add check-in'), current.length ? button('clearCi', '', 'Clear check-in') : '')}
-      <details class="check-history"><summary>See the whole week</summary><ul class="compact-list">${history}</ul></details></section>`;
-
-    return `<p class="meta">A private space for planning rest. Only Chiikawa can see this page.</p>
-      <section><h2>${scenario.weekday}, ${esc(scenario.date)}</h2><p class="meta">${esc(scenario.title)}</p>${metrics}${emptyDay}</section>
-      ${breakCard}${checkIn}${week}`;
+    const checkIns = Object.values(state.scenariosById).map(item => panel(`<h3>${esc(item.date)}</h3><p>${esc(
+      Object.entries(item.ci).map(([key, value]) => key + ': ' + value).join(' · ') || 'No check-in'
+    )}</p>`)).join('');
+    return `<h2>This week</h2>${week}<h2>Selected day</h2>${restCard()}
+      <section class="editor-anchor">${actions(...quick, button('rest', '', 'Custom time break'), day().rest ? button('removeRest', '', 'Remove break') : '')}</section>
+      <a class="button no-print" href="#circle">Ask for help</a><section class="stack no-print">
+      <h2>Private check-in history</h2>${checkIns}<div class="editor-anchor">${actions(button('ci', '', 'Edit check-in'), button('clearCi', '', 'Clear check-in'))}</div></section>`;
   }
 
-  const viewRenderers = { dash: dashboard, family, calendar, services: findCare, handover, wellbeing };
+  const viewRenderers = { dash: dashboard, family, calendar, circle: careCircle, services: findCare, handover, wellbeing };
   function render(focus = false) {
     editor = null;
     chrome();
@@ -794,27 +699,11 @@
       case 'print':
         if (!recoveryNeeded && Care.canOpen(state.role, state.view)) window.print();
         return;
-      case 'country':
-        if (state.view === 'services' && countries.includes(id)) {
-          country = id;
-          render();
-          Array.from(page.querySelectorAll('[data-a="country"]')).find(item => item.dataset.id === id)?.focus();
-        }
-        return;
       case 'filter':
         if (state.view === 'services' && categories.includes(id)) {
           category = id;
           render();
           Array.from(page.querySelectorAll('[data-a="filter"]')).find(item => item.dataset.id === id)?.focus();
-        }
-        return;
-      case 'slot':
-        if (state.view === 'calendar' && !recoveryNeeded) {
-          closeForm(false);
-          selectedSlot = selectedSlot?.key === id && selectedSlot.dayId === day().id && selectedSlot.role === state.role ? null : { key: id, dayId: day().id, role: state.role };
-          render();
-          (selectedSlot ? page.querySelector('.slot-detail') : null)?.focus();
-          if (!selectedSlot) Array.from(page.querySelectorAll('[data-a="slot"]')).find(item => item.dataset.id === id)?.focus();
         }
         return;
       case 'day':
