@@ -32,6 +32,18 @@ Run the account and care-model regression tests from the project directory:
 node --test tests/auth.test.cjs tests/auth-flow.test.cjs tests/care-model.test.cjs care-model_test.cjs
 ```
 
+## Requests in Smart Calendar
+
+Sign in, choose a **Demo day**, then use **Smart Calendar → Go to Requests**. Chiikawa and Family Member can review suitability, send requests for care tasks, and cancel or retry arrangements. Aunt Noi, Driver, and Sample Provider can update their own availability and reply to requests addressed to them. A confirmed arrangement appears in the helper's schedule for that day. Record what happened in **Handover**.
+
+The planner and helper shortcuts on Family Dashboard, **Ask for help** in My Wellbeing, and **Manage inquiries in Smart Calendar** in Find Care open the same Requests section. Existing `#circle` links open `#calendar/requests` after sign-in.
+
+To run the browser regression tests with Playwright and Chrome installed, use this command from the project directory.
+
+```sh
+node --test tests/calendar-requests.browser.cjs
+```
+
 The requirements below describe the earlier December 11 care workflow development; references to the previous role selector describe that earlier design.
 
 Keep the useful parts of the current flow. The app already keeps a sent request pending and clears the corresponding coverage gap when a suitable helper accepts. The next build needs independent care task records, a Family screen, a Handover screen, and reliable recovery when an arrangement fails or changes.

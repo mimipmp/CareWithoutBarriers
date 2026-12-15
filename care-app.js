@@ -59,10 +59,14 @@
     ['Needs coverage', 'danger'], ['Declined', 'danger'], ['Not suitable', 'danger'], ['Not completed', 'danger']
   ]);
   const rolesHome = { noi: 'My Care Tasks', driver: 'My Trips', provider: 'My Service Tasks' };
+  const requestsRoute = 'calendar/requests';
+  const requestsHash = '#' + requestsRoute;
+  const isRequestsRoute = view => view === requestsRoute || view === 'circle';
 
   let state;
   let account = null;
   let screen = 'home';
+  let atCalendarRequests = false;
   let rawSaved = null;
   let recoveryNeeded = false;
   let loadMessage = '';
@@ -91,11 +95,15 @@
     loadMessage = '';
     category = 'All';
     country = 'All';
+    let savedRequestsView = false;
     try {
       rawSaved = localStorage.getItem(Care.storageKey);
       const previous = rawSaved === null ? localStorage.getItem('cwb2050:v2') : null;
       const legacy = rawSaved === null && previous === null ? localStorage.getItem('cwb2050') : null;
-      state = Care.restore(JSON.parse(rawSaved ?? previous), JSON.parse(legacy));
+      const saved = JSON.parse(rawSaved ?? previous);
+      const legacyData = JSON.parse(legacy);
+      state = Care.restore(saved, legacyData);
+      savedRequestsView = isRequestsRoute((saved ?? legacyData)?.view);
       if (rawSaved === null && (previous !== null || legacy !== null)) {
         try {
           const migrated = serializeCare(state);
@@ -111,6 +119,7 @@
     }
     state.role = user.roleId;
     state.view = 'dash';
+    return savedRequestsView;
   }
 
   const day = () => Care.dayOf(state);
@@ -150,7 +159,7 @@
     } catch {
       throw new Error('Browser storage is unavailable. Your changes were not saved.');
     }
-    if (rawSaved !== current) throw new Error('The demo changed in another tab. Review that tab before saving here.');
+    if (rawSaved !== current) throw new Error('The demo changed in another tab. Refresh this page to review the latest records before saving.');
     const draft = JSON.parse(JSON.stringify(state));
     const next = change(draft) || draft;
     next.role = account.roleId;
@@ -182,8 +191,13 @@
   }
 
   function syncUrl() {
-    if (location.hash === '#' + state.view) return;
-    history.replaceState(null, '', '#' + state.view);
+    const hash = state.view === 'calendar' && atCalendarRequests ? requestsHash : '#' + state.view;
+    if (location.hash !== hash) history.replaceState(null, '', hash);
+  }
+
+  function focusView() {
+    const selector = state.view === 'calendar' && atCalendarRequests ? '#calendar-requests-heading' : 'h1';
+    page.querySelector(selector)?.focus();
   }
 
   function chrome() {
@@ -218,6 +232,7 @@
   function taskCard(task) {
     let status;
     let note = '';
+    let reviewArrangements = false;
     if (planner()) {
       const requests = currentRequests().filter(request => request.task === task.id);
       status = coverageChip(task) + (task.progress ? ' ' + chip(task.progress) : '');
@@ -226,7 +241,8 @@
         status += ' ' + chip('Requires review');
         note = task.hold ? 'The appointment changed. Review the assistance period.' : 'Review arrangements from the earlier provider records.';
       } else if (Care.coverage(day(), task).length > 1) {
-        note = 'More than one helper has confirmed. Review the arrangements in Care Circle.';
+        note = 'More than one helper has confirmed.';
+        reviewArrangements = true;
       }
     } else {
       const request = requestById(task.requestId);
@@ -243,21 +259,22 @@
       ${task.instructions ? '<p>' + esc(task.instructions) + '</p>' : ''}
       ${planner() && task.source ? '<p class="meta">' + esc(task.source) + ' · Updated ' + esc(task.updated) + '</p>' : ''}
       <div class="status-list">${status}</div>${note ? '<p class="meta">' + esc(note) + '</p>' : ''}
+      ${reviewArrangements ? `<p><a href="${requestsHash}">Review arrangements in Smart Calendar</a></p>` : ''}
       ${planner() && !task.cancelled && !Care.canAct(state, 'edit', task.id)
         ? '<p class="meta">Care has been recorded. Use <a href="#handover">Handover</a> to correct it or schedule a follow-up.</p>' : ''}
       ${actions(allowedButton('edit', task.id, 'Edit task'), allowedButton('ask', task.id, 'Review and request help'),
         allowedButton('cancelTask', task.id, 'Cancel task'), allowedButton('review', task.id, 'Confirm assistance period'))}`);
   }
 
-  function taskCards() {
-    return currentTasks().map(taskCard).join('') || panel('No shared care tasks for this demo day.');
+  function taskCards(tasks = currentTasks(), empty = 'No shared care tasks for this demo day.') {
+    return tasks.map(taskCard).join('') || panel(empty);
   }
 
   function dashboard() {
     if (!planner()) {
       const pending = currentRequests().filter(request => request.status === 'pending' && !request.needsReview).length;
       return `<section class="panel"><h2>Requests awaiting your reply</h2><p>${pending}</p>
-        <a class="button" href="#circle">Open Care Circle</a></section>${taskCards()}`;
+        <a class="button" href="${requestsHash}">View my requests</a></section>${taskCards()}`;
     }
     const gaps = day().tasks.filter(task => Care.needsCoverage(day(), task));
     const pending = currentRequests().filter(request => request.status === 'pending' && !request.needsReview).length;
@@ -275,7 +292,7 @@
       <ul class="agenda">${agenda.map(item => `<li class="agenda-item"><span class="agenda-time">${timeRange(item)}</span>
         <span class="agenda-name">${esc(item.title || item.recipient + ' · ' + item.type)}</span>
         ${item.type ? coverageChip(item) || chip(item.progress) : ''}</li>`).join('')}</ul>
-        <div class="actions no-print"><a class="button" href="#circle">Find a Caregiver</a><a class="button" href="#services">Find a Service</a></div></section>
+        <div class="actions no-print"><a class="button" href="${requestsHash}">Find a Caregiver</a><a class="button" href="#services">Find a Service</a></div></section>
       <section class="panel"><h2>Household</h2><ul class="compact-list">${Care.profilesFor(day(), state.role).map(profile =>
         `<li class="member"><span class="initials">${esc(profile.name.slice(0, 2).toUpperCase())}</span>
         <div><strong>${esc(profile.name)}</strong><p class="meta">${esc(profile.relationship || profile.sharedSummary)}</p></div></li>`).join('')}</ul>
@@ -285,12 +302,18 @@
 
   function calendar() {
     const events = planner() ? day().events : [];
+    const tasks = planner() ? currentTasks() : currentTasks().filter(task => requestById(task.requestId)?.status === 'accepted');
+    const requests = currentRequests();
+    const hasPending = requests.some(request => request.status === 'pending');
+    const controls = calendarRequests(requests);
     const rows = [
       ...events.map(event => ({ ...event, label: event.title, style: 'slot--work' })),
-      ...currentTasks().filter(task => !task.cancelled).map(task => ({
-        ...task, label: task.recipient + ' · ' + task.type,
-        style: planner() && Care.needsCoverage(day(), task) ? 'slot--gap' : ''
-      }))
+      ...tasks.filter(task => !task.cancelled).map(task => {
+        const record = taskById(task.id);
+        const gap = planner() ? Care.needsCoverage(day(), record) :
+          task.progress !== 'Completed' && !Care.coverage(day(), record).some(request => request.id === task.requestId);
+        return { ...task, label: task.recipient + ' · ' + task.type, style: gap ? 'slot--gap' : '' };
+      })
     ];
     if (organizer() && day().rest) rows.push({ ...day().rest, label: 'Rest', style: 'slot--rest' });
     const toMin = value => Number(value.slice(11, 13)) * 60 + Number(value.slice(14, 16));
@@ -303,9 +326,14 @@
       ${rows.map(row => `<div class="timeline-row"><span class="timeline-person">${esc(row.label)}</span><div class="timeline-lane">
         <span class="slot ${row.style}" style="--position:${position(toMin(row.start))}%;--length:${Math.max(4, position(toMin(row.end)) - position(toMin(row.start)))}%">
           ${esc(row.label)} <time>${timeRange(row)}</time></span></div></div>`).join('')}</div></section>` : '';
-    return timeline + events.map(event => panel(`<h3>${esc(event.title)}</h3><p>${timeRange(event)}</p>
-      ${actions(allowedButton('event', event.id, 'Edit appointment / event'))}`)).join('') + taskCards() + restCard() +
+    const schedule = timeline + events.map(event => panel(`<h3>${esc(event.title)}</h3><p>${timeRange(event)}</p>
+      ${actions(allowedButton('event', event.id, 'Edit appointment / event'))}`)).join('') +
+      taskCards(tasks, 'No accepted assignments for this demo day.') + restCard() +
       actions(allowedButton('newTask', '', 'Create task', 'button--primary'), allowedButton('newEvent', '', 'Create event'));
+    return `<div class="no-print"><a href="${requestsHash}">Go to Requests</a></div>
+      ${hasPending ? controls : ''}
+      <section id="calendar-schedule" class="stack" aria-label="Care schedule">${schedule}</section>
+      ${hasPending ? '' : controls}`;
   }
 
   function family() {
@@ -319,35 +347,93 @@
       actions(allowedButton('profile', '', 'Add profile', 'button--primary'));
   }
 
+  const auditDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' });
+
+  function requestAudit(request) {
+    const entries = [
+      [planner() ? 'Sent' : 'Received', request.at, request.sender],
+      ['Replied', request.responseAt, request.responder],
+      ['Updated', request.changedAt, request.changedBy]
+    ];
+    return entries.filter(([, at]) => at && Number.isFinite(Date.parse(at))).map(([label, at, actor]) =>
+      `${label}${planner() && actor ? ' by ' + esc(Care.roleName(actor)) : ''} <time datetime="${esc(at)}">${auditDate.format(new Date(at))}</time>`
+    ).join(' · ');
+  }
+
   function requestCard(request, showActions = true) {
     const task = taskById(request.task);
-    const recipient = planner()
-      ? request.share?.recipient || (task && task.version === request.version ? task.recipient : '')
-      : currentTasks().find(item => item.requestId === request.id)?.recipient;
+    const current = task && !task.cancelled && task.version === request.version && task.type === request.type;
+    const share = planner() || (current && requestIsOpen(request) && !request.needsReview) ? request.share : null;
+    const recipient = share?.recipient || (planner() && current ? task.recipient : '');
     const needsFit = request.status === 'pending' && request.helper !== 'provider' && request.review !== 'Confirmed';
-    const note = requestNeedsReview(request)
-      ? 'Earlier provider arrangements need review. Cancel the affected arrangement before sending a replacement.'
-      : needsFit ? (planner()
-        ? 'Cancel and retry this request after reviewing the helper’s suitability.'
-        : 'Waiting for the planner to review suitability before you can accept.') : '';
-    const review = requestNeedsReview(request) ? 'Requires review' : request.review || 'Requires review';
+    const coverageReview = request.status === 'accepted' && task?.progress !== 'Completed' &&
+      !Care.coverage(day(), task).includes(request);
+    let note = '';
+    if (requestNeedsReview(request)) {
+      note = planner()
+        ? 'Earlier provider arrangements need review. Cancel the affected arrangement before sending a replacement.'
+        : 'The planner needs to review this arrangement.';
+    } else if (current && task.hold && requestIsOpen(request)) {
+      note = 'The appointment changed. The planner needs to confirm the assistance period.';
+    } else if (needsFit) {
+      note = planner() ? 'Cancel and retry this request after reviewing the helper’s suitability.'
+        : 'Waiting for the planner to review suitability before you can accept.';
+    } else if (coverageReview) {
+      note = 'Review the current availability and assistance period.';
+    }
+    const review = requestNeedsReview(request) || coverageReview || (current && task.hold)
+      ? chip('Requires review') : chip(request.review || 'Requires review',
+        request.review === 'Confirmed' ? 'Suitability confirmed' : 'Suitability requires review');
+    const audit = requestAudit(request);
     return panel(`<h3>${recipient ? esc(recipient) + ' · ' : ''}${esc(request.type)}${planner() ? ' · ' + esc(Care.roleName(request.helper)) : ''}</h3>
-      <p>${timeRange(request)} · ${requestChip(request)} ${requestIsOpen(request) ? chip(review) : ''}</p>
+      <p>${esc(request.start.slice(0, 10))} · ${timeRange(request)} Thailand time${share?.location ? ' · ' + esc(share.location) : ''}</p>
+      ${request.service ? '<p class="meta">Simulated inquiry · ' + esc(request.service) + '</p>' : ''}
+      ${share?.instructions ? '<p><strong>Shared instructions</strong> · ' + esc(share.instructions) + '</p>' : ''}
+      <p class="status-list">${requestChip(request)}${requestIsOpen(request) ? review : ''}</p>
       ${note ? '<p>' + esc(note) + '</p>' : ''}
-      ${planner() && request.sender ? '<p class="meta">Sent by ' + esc(Care.roleName(request.sender)) + ' · ' + esc(request.at) +
-        (request.responder ? ' · Reply by ' + esc(Care.roleName(request.responder)) : '') + '</p>' : ''}
+      ${audit ? '<p class="meta">' + audit + '</p>' : ''}
       ${request.reason ? '<p>' + esc(request.reason) + '</p>' : ''}
       ${showActions ? actions(allowedButton('accept', request.id, 'Accept', 'button--primary'), allowedButton('decline', request.id, 'Decline'),
         allowedButton('cancel', request.id, 'Cancel arrangement'), allowedButton('retry', request.id, 'Retry')) : ''}`);
   }
 
-  function careCircle() {
-    const requests = currentRequests().map(request => requestCard(request)).join('');
-    let history = '';
-    if (planner() && day().legacy.length) history = panel('<h3>Earlier Tuesday activity</h3><p class="meta">Historical · requires review</p><p>' +
+  function requestTools() {
+    if (!planner()) {
+      const availability = day().helpers[state.role];
+      return availability ? panel(`<h3>My availability</h3><p>${timeRange(availability)} Thailand time</p>
+        ${actions(allowedButton('availability', '', 'Update my availability'))}`) : '';
+    }
+    const tasks = currentTasks().filter(task => Care.needsCoverage(day(), task) && Care.canAct(state, 'ask', task.id));
+    if (!tasks.length) return '';
+    return `<article class="panel no-print"><h3>Request help</h3><div class="request-picker">
+      <div class="field"><label for="calendar-request-task">Choose a care task</label>
+      <select id="calendar-request-task">${option('', 'Select a task')}${tasks.map(task =>
+        option(task.id, task.recipient + ' · ' + task.type + ' · ' + timeRange(task))).join('')}</select></div>
+      <button type="button" class="button" data-a="ask" id="calendar-request-start" disabled>Review and request help</button>
+      </div></article>`;
+  }
+
+  function calendarRequests(requests) {
+    const pending = requests.filter(request => request.status === 'pending');
+    const active = requests.filter(request => {
+      const task = taskById(request.task);
+      return request.status === 'accepted' && task && !task.cancelled && task.progress !== 'Completed';
+    });
+    const history = requests.filter(request => request.status !== 'pending' && !active.includes(request));
+    let priorActivity = '';
+    if (planner() && day().legacy.length) priorActivity = panel('<h3>Earlier Tuesday activity</h3><p class="meta">Historical · requires review</p><p>' +
       esc(JSON.stringify(day().legacy)) + '</p>');
-    return taskCards() + `<h2>${planner() ? 'Care requests' : 'My requests'}</h2>` +
-      (requests || panel('No requests for this demo day.')) + actions(allowedButton('availability', '', 'Update my availability')) + history;
+    const closed = history.length || priorActivity ? `<details class="request-history panel">
+      <summary>Request history (${history.length})</summary>
+      <div class="stack">${history.map(request => requestCard(request)).join('')}${priorActivity}</div></details>` : '';
+    return `<section class="stack calendar-requests" aria-labelledby="calendar-requests-heading">
+      <header><h2 id="calendar-requests-heading" tabindex="-1">Requests</h2>
+      <p class="meta">${Care.scenarios[day().id].weekday} · ${esc(day().date)} · Thailand time</p></header>
+      ${pending.length ? '<h3>Awaiting reply</h3>' + pending.map(request => requestCard(request)).join('') :
+        '<p>No requests awaiting a reply for this demo day.</p>'}
+      ${requestTools()}
+      ${active.length ? '<h3>Active arrangements</h3>' + active.map(request => requestCard(request)).join('') : ''}
+      ${closed}</section>`;
   }
 
   function categoryTag(value) {
@@ -372,7 +458,7 @@
       (category === 'All' || request.service === category)) : [];
     const activity = inquiries.length ? `<section class="stack"><h2 class="section-space">Simulated inquiry status</h2>
       ${inquiries.map(request => requestCard(request, false)).join('')}
-      <div class="no-print"><a class="button" href="#circle">Manage inquiries in Care Circle</a></div></section>` : '';
+      <div class="no-print"><a class="button" href="${requestsHash}">Manage inquiries in Smart Calendar</a></div></section>` : '';
     return `<div class="filters no-print" role="group" aria-label="Country">${countryFilters}</div>
       <div class="filters no-print" role="group" aria-label="Service categories">${filters}</div>
       <h2>Provider websites and resources</h2><div class="service-grid">${publicCards || panel('No listings for this country and category.')}</div>${samples}${activity}
@@ -409,11 +495,11 @@
     )}</p>`)).join('');
     return `<h2>This week</h2>${week}<h2>Selected day</h2>${restCard()}
       <section class="editor-anchor">${actions(...quick, button('rest', '', 'Custom time break'), day().rest ? button('removeRest', '', 'Remove break') : '')}</section>
-      <a class="button no-print" href="#circle">Ask for help</a><section class="stack no-print">
+      <a class="button no-print" href="${requestsHash}">Ask for help</a><section class="stack no-print">
       <h2>Private check-in history</h2>${checkIns}<div class="editor-anchor">${actions(button('ci', '', 'Edit check-in'), button('clearCi', '', 'Clear check-in'))}</div></section>`;
   }
 
-  const viewRenderers = { dash: dashboard, family, calendar, circle: careCircle, services: findCare, handover, wellbeing };
+  const viewRenderers = { dash: dashboard, family, calendar, services: findCare, handover, wellbeing };
   function render(focus = false) {
     if (!hasActiveSession()) {
       showPublic('home', focus);
@@ -433,7 +519,7 @@
       page.innerHTML = `<header class="page-head"><p class="eyebrow">${esc(context)}</p><h1 tabindex="-1">${heading}</h1></header>
         <div class="stack">${viewRenderers[view]()}</div>`;
     }
-    if (focus) page.querySelector('h1')?.focus();
+    if (focus) focusView();
   }
 
   function option(value, label, selected = '') {
@@ -696,7 +782,11 @@
       }
       syncUrl();
       render(true);
-      const messages = { ask: 'Request sent.', service: 'Simulated inquiry sent.', retry: 'New request sent.', reset: 'Demo day reset.', recover: 'Demo storage reset.' };
+      const messages = {
+        ask: 'Request sent.', service: 'Simulated inquiry sent.', retry: 'New request sent.',
+        accept: 'Request accepted.', decline: 'Request declined.', cancel: 'Arrangement cancelled.',
+        availability: 'Availability updated.', reset: 'Demo day reset.', recover: 'Demo storage reset.'
+      };
       say(messages[context.action] || 'Saved.');
     } catch (error) {
       showFormError(form, error);
@@ -735,12 +825,13 @@
     feedback.textContent = '';
     account = null;
     state = null;
+    atCalendarRequests = false;
     rawSaved = null;
     recoveryNeeded = false;
     loadMessage = '';
   }
 
-  function showPublic(destination, focus = true) {
+  function showPublic(destination, focus = true, returnToRequests = false) {
     const target = destination === 'login' ? 'login' : 'home';
     const changed = screen !== target;
     clearWorkspace();
@@ -749,7 +840,8 @@
     loginScreen.hidden = target !== 'login';
     if (changed) resetLoginForm();
     skipLink.href = target === 'login' ? '#login-content' : '#home-content';
-    if (location.hash !== '#' + target) history.replaceState(null, '', '#' + target);
+    const hash = returnToRequests ? requestsHash : '#' + target;
+    if (location.hash !== hash) history.replaceState(null, '', hash);
     if (focus && changed) document.querySelector(target === 'login' ? '#login-title' : '#home-title').focus();
   }
 
@@ -762,26 +854,32 @@
   function route(focus = true) {
     const user = sessionUser();
     const requested = location.hash.slice(1);
+    const requestsLink = isRequestsRoute(requested);
     if (!user || !Care.roles.some(role => role.id === user.roleId)) {
-      showPublic(requested === 'login' ? 'login' : 'home', focus);
+      showPublic(requested === 'login' || requestsLink ? 'login' : 'home', focus, requestsLink);
       return;
     }
     const entering = !account || account.id !== user.id || !state || screen !== 'workspace';
+    let savedRequestsView = false;
     if (entering) {
       clearWorkspace();
       account = user;
-      loadCare(user);
+      savedRequestsView = loadCare(user);
     }
     screen = 'workspace';
     publicHome.hidden = true;
     loginScreen.hidden = true;
     workspace.hidden = false;
     skipLink.href = '#main-content';
-    const view = recoveryNeeded ? 'dash' : pageFor(requested || 'dash');
-    const changed = state.view !== view;
+    const openRequests = !recoveryNeeded && (requestsLink || (savedRequestsView && (!requested || requested === 'dash')));
+    const view = recoveryNeeded ? 'dash' : pageFor(openRequests ? 'calendar' : requested || 'dash');
+    const requestSection = view === 'calendar' && openRequests;
+    const changed = state.view !== view || atCalendarRequests !== requestSection;
     state.view = view;
+    atCalendarRequests = requestSection;
     syncUrl();
-    if (entering || changed) render(focus);
+    if (entering || changed) render(focus || requestSection);
+    else if (focus && requestsLink && requestSection) focusView();
     if (loadMessage) {
       say(loadMessage);
       loadMessage = '';
@@ -800,6 +898,13 @@
   }
 
   document.addEventListener('click', event => {
+    const requestsLink = event.target.closest('a[href="' + requestsHash + '"]');
+    if (requestsLink && location.hash === requestsHash && !event.metaKey && !event.ctrlKey &&
+        !event.shiftKey && !event.altKey && workspace.contains(requestsLink) && hasActiveSession()) {
+      event.preventDefault();
+      focusView();
+      return;
+    }
     const trigger = event.target.closest('[data-a]');
     if (!trigger || !workspace.contains(trigger) || !requireSession()) return;
     const { a, id } = trigger.dataset;
@@ -836,6 +941,13 @@
   });
   page.addEventListener('submit', submitForm);
   page.addEventListener('change', event => {
+    if (event.target.id === 'calendar-request-task') {
+      const start = page.querySelector('#calendar-request-start');
+      if (editor?.trigger === start && editor.context.id !== event.target.value) closeForm(false);
+      start.dataset.id = event.target.value;
+      start.disabled = !Care.canAct(state, 'ask', start.dataset.id);
+      return;
+    }
     if (editor?.isRequest && editor.form.contains(event.target) && ['task', 'helper'].includes(event.target.name)) {
       clearFormErrors(editor.form);
       setRequestFields(event.target.name);
@@ -862,7 +974,7 @@
         return;
       }
       resetLoginForm();
-      history.replaceState(null, '', '#dash');
+      if (!isRequestsRoute(location.hash.slice(1))) history.replaceState(null, '', '#dash');
       route(true);
     } catch (error) {
       loginError.textContent = error.message;
