@@ -219,6 +219,17 @@ select { cursor: pointer; }
   line-height: 1.2;
   font-weight: 620;
 }
+.table-wrap { overflow-x: auto; }
+.week-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.week-table caption { text-align: left; padding-bottom: .5rem; }
+.week-table th, .week-table td { padding: .55rem .6rem; text-align: left; border-top: 1px solid var(--line); vertical-align: middle; }
+.week-table thead th { border-top: 0; color: var(--muted); font-size: .8rem; font-weight: 620; }
+.week-table tbody th { font-weight: 400; }
+.week-table th span.meta { display: block; }
+.week-current { background: var(--success-bg); }
+.check-history { margin-top: .85rem; }
+.check-history summary { cursor: pointer; font-weight: 620; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .slot time { display: block; font-size: .68rem; }
 button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 620; text-align: left; cursor: pointer; }
 .slot--action:hover { box-shadow: 0 0 0 2px var(--chula-pink); }

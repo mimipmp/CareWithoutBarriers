@@ -13,7 +13,6 @@
     { id: 'dash', label: 'Family Dashboard', group: 'Plan' },
     { id: 'family', label: 'Family', group: 'Plan' },
     { id: 'calendar', label: 'Smart Calendar', group: 'Plan' },
-    { id: 'circle', label: 'Care Circle', group: 'Connect' },
     { id: 'services', label: 'Find Care', group: 'Connect' },
     { id: 'handover', label: 'Handover', group: 'Support' },
     { id: 'wellbeing', label: 'My Wellbeing', group: 'Support' }
@@ -275,7 +274,8 @@
     state.activeScenarioId = Object.hasOwn(scenarios, saved.activeScenarioId) ? saved.activeScenarioId : 'tue';
     const actor = currentActor(saved.role);
     state.role = roleById.has(actor) ? actor : null;
-    state.view = canOpen(state.role, saved.view) ? saved.view : 'dash';
+    const savedView = saved.view === 'circle' ? 'calendar' : saved.view;
+    state.view = canOpen(state.role, savedView) ? savedView : 'dash';
     return state;
   }
 
@@ -389,7 +389,8 @@
       case 'availability':
         return Object.hasOwn(day.helpers, actor);
       case 'report':
-        return !!task && (plansCare(actor) || coverage(day, task).some(arrangement => arrangement.helper === actor));
+        return !!task && task.progress !== 'Completed' &&
+          (plansCare(actor) || coverage(day, task).some(arrangement => arrangement.helper === actor));
       case 'ask':
         return plansCare(actor) && !!task && !task.cancelled && task.progress !== 'Completed' && !task.hold;
       case 'retry':
