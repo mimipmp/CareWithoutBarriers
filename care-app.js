@@ -10,15 +10,25 @@
   const resetButton = document.querySelector('[data-a="reset"]');
 
   const services = [
-    ['Teleconsultation', 'MorDee (หมอดี)', 'Consult doctors and specialists online through the MorDee app.', 'https://mordeeapp.com/en/medical'],
-    ['Teleconsultation', 'BeDee by BDMS', 'Book an online video consultation with a doctor through the BeDee app.', 'https://www.bedee.com/teleconsultation'],
-    ['Home care & nursing', 'Health at Home', 'Find an in-home caregiver to help an older adult or patient with daily activities and supervision.', 'https://healthathome.in.th/'],
-    ['Home care & nursing', 'Samitivej Care Plus @ Home — Srinakarin', 'Arrange home nursing visits for specific services such as wound care or blood collection.', 'https://www.samitivejhospitals.com/th/page/samitivej-care-home-snh'],
-    ['Transport', 'Welcab Together', 'Rent a wheelchair van with a driver for planned hospital visits and other trips.', 'https://welcabtogether.com/wheelchair-van/'],
-    ['Transport', 'SkyLife Welcab', 'Arrange a vehicle with a driver and wheelchair lift for travel to a scheduled appointment.', 'https://skylife.co.th/%E0%B8%A3%E0%B8%96-welcab/'],
-    ['Caregiver support', 'Alzheimer’s Disease and Related Disorders Association (สมาคมผู้ดูแลผู้ป่วยสมองเสื่อม)', 'Find advice, resources, and support activities for families caring for someone with dementia.', 'https://www.azthai.org/'],
-    ['Caregiver support', 'Thai Elderly Care — Department of Older Persons', 'Explore an 18-hour online course on basic elder care for family caregivers and volunteers.', 'https://thaielderlycare.dop.go.th/about']
+    ['Teleconsultation', 'MorDee (หมอดี)', 'Consult doctors and specialists online through the MorDee app.', 'https://mordeeapp.com/en/medical', 'Thailand'],
+    ['Teleconsultation', 'BeDee by BDMS', 'Book an online video consultation with a doctor through the BeDee app.', 'https://www.bedee.com/teleconsultation', 'Thailand'],
+    ['Home care & nursing', 'Health at Home', 'Find an in-home caregiver to help an older adult or patient with daily activities and supervision.', 'https://healthathome.in.th/', 'Thailand'],
+    ['Home care & nursing', 'Samitivej Care Plus @ Home — Srinakarin', 'Arrange home nursing visits for specific services such as wound care or blood collection.', 'https://www.samitivejhospitals.com/th/page/samitivej-care-home-snh', 'Thailand'],
+    ['Transport', 'Welcab Together', 'Rent a wheelchair van with a driver for planned hospital visits and other trips.', 'https://welcabtogether.com/wheelchair-van/', 'Thailand'],
+    ['Transport', 'SkyLife Welcab', 'Arrange a vehicle with a driver and wheelchair lift for travel to a scheduled appointment.', 'https://skylife.co.th/%E0%B8%A3%E0%B8%96-welcab/', 'Thailand'],
+    ['Caregiver support', 'Alzheimer’s Disease and Related Disorders Association (สมาคมผู้ดูแลผู้ป่วยสมองเสื่อม)', 'Find advice, resources, and support activities for families caring for someone with dementia.', 'https://www.azthai.org/', 'Thailand'],
+    ['Caregiver support', 'Thai Elderly Care — Department of Older Persons', 'Explore an 18-hour online course on basic elder care for family caregivers and volunteers.', 'https://thaielderlycare.dop.go.th/about', 'Thailand'],
+    ['Teleconsultation', 'Japan International Clinic', 'Information about the clinic’s English-language care and online consultation options.', 'https://japan-international-clinic.com/en/', 'Japan'],
+    ['Teleconsultation', 'Globe Clinic — Online Consultation', 'Information about booking an online consultation with Globe Clinic.', 'https://www.globe-clinic.jp/online-consultation/', 'Japan'],
+    ['Home care & nursing', 'Nichii Care — Home Care', 'Information about home care services from Nichii.', 'https://www.nichii-kaigo.jp/service/homecare/', 'Japan'],
+    ['Home care & nursing', 'Sompo Care — Home Nursing', 'Information about in-home nursing care from Sompo Care.', 'https://www.sompocare.com/service/zaitaku/care/home-nursing/', 'Japan'],
+    ['Transport', 'Nihon Kotsu Taxi — Accessible Taxi', 'Information about taxi services for passengers with disabilities.', 'https://www.nihon-kotsu-taxi.jp/barrier/disability/', 'Japan'],
+    ['Transport', 'Uber Assist (Japan)', 'Information about Uber rides with extra assistance for riders who need it.', 'https://www.uber.com/jp/en/ride/assist/', 'Japan'],
+    ['Caregiver support', 'Alzheimer’s Association Japan (認知症の人と家族の会)', 'Find support and resources for people with dementia and their families.', 'https://alzheimer.or.jp/', 'Japan'],
+    ['Caregiver support', 'Japan Carers Association (日本ケアラー連盟)', 'Find information and advocacy resources for family carers.', 'https://carersjapan.com/', 'Japan'],
+    ['Caregiver support', 'Community General Support Centres (地域包括支援センター)', 'Official Ministry of Health, Labour and Welfare information about local centres that advise older residents and their carers.', 'https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000076236_00003.html', 'Japan']
   ];
+
   const categories = ['All', 'Teleconsultation', 'Home care & nursing', 'Transport', 'Caregiver support'];
   const categoryColors = {
     Teleconsultation: ['#E9EEFF', '#1C3177'],
@@ -44,6 +54,8 @@
   let recoveryNeeded = false;
   let loadMessage = '';
   let category = 'All';
+  let country = 'All';
+  const countries = ['All', 'Thailand', 'Japan'];
   let editor;
   let feedbackTimer;
 
@@ -312,8 +324,10 @@
     const inCategory = item => category === 'All' || item[0] === category;
     const filters = categories.map(value =>
       `<button type="button" class="button filter" data-a="filter" data-id="${value}" aria-pressed="${category === value}">${value}</button>`).join('');
-    const publicCards = services.filter(inCategory).map(([type, name, description, url]) =>
-      panel(`<h3>${esc(name)}</h3>${categoryTag(type)}<p>${esc(description)}</p>
+    const countryFilters = countries.map(value =>
+      `<button type="button" class="button filter" data-a="country" data-id="${value}" aria-pressed="${country === value}">${value === 'All' ? 'All countries' : value}</button>`).join('');
+    const publicCards = services.filter(item => inCategory(item) && (country === 'All' || item[4] === country)).map(([type, name, description, url, place]) =>
+      panel(`<h3>${esc(name)}</h3>${categoryTag(type)}<p class="meta">Country: ${esc(place)}</p><p>${esc(description)}</p>
         <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="Visit website for ${esc(name)} (opens in a new tab)">Visit website ↗</a>`)).join('');
     const samples = planner() ? `<h2 class="section-space">Sample services · simulated</h2><div class="service-grid">
       ${demoServices.filter(inCategory).map(([type, name]) => panel(`<h3>${name}</h3>${categoryTag(type)}
@@ -324,8 +338,9 @@
     const activity = inquiries.length ? `<section class="stack"><h2 class="section-space">Simulated inquiry status</h2>
       ${inquiries.map(request => requestCard(request, false)).join('')}
       <div class="no-print"><a class="button" href="#circle">Manage inquiries in Care Circle</a></div></section>` : '';
-    return `<div class="filters no-print" aria-label="Service categories">${filters}</div>
-      <h2>Provider websites and resources</h2><div class="service-grid">${publicCards}</div>${samples}${activity}
+    return `<div class="filters no-print" role="group" aria-label="Country">${countryFilters}</div>
+      <div class="filters no-print" role="group" aria-label="Service categories">${filters}</div>
+      <h2>Provider websites and resources</h2><div class="service-grid">${publicCards || panel('No listings for this country and category.')}</div>${samples}${activity}
       <h2 class="section-space">Emergency numbers</h2><p>Use the number for the country you are in.</p>
       ${panel('<h3>Thailand</h3><p>Medical emergency / ambulance <a href="tel:1669">1669</a> · Police <a href="tel:191">191</a> · Fire and rescue <a href="tel:199">199</a></p><h3>Japan</h3><p>Fire or ambulance <a href="tel:119">119</a> · Police <a href="tel:110">110</a></p><p class="meta">Source: supplied requirements, checked 11 December 2026 (Thailand government/BMA; JNTO/FDMA).</p>')}`;
   }
@@ -698,6 +713,13 @@
         return;
       case 'print':
         if (!recoveryNeeded && Care.canOpen(state.role, state.view)) window.print();
+        return;
+      case 'country':
+        if (state.view === 'services' && countries.includes(id)) {
+          country = id;
+          render();
+          Array.from(page.querySelectorAll('[data-a="country"]')).find(item => item.dataset.id === id)?.focus();
+        }
         return;
       case 'filter':
         if (state.view === 'services' && categories.includes(id)) {
