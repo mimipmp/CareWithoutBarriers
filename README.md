@@ -35,11 +35,13 @@ Sign in, choose a **Demo day**, then use **Smart Calendar → Go to Requests**. 
 
 The planner and helper shortcuts on Family Dashboard, **Ask for help** in My Wellbeing, and **Manage inquiries in Smart Calendar** in Find Care open the same Requests section. Existing `#circle` links open `#calendar/requests` after sign-in.
 
-To run the browser regression tests with Playwright and Chrome installed, use this command from the project directory.
+To run the Smart Calendar and layout browser tests with Playwright and Chrome installed, use this command from the project directory.
 
 ```sh
-node --test tests/calendar-requests.browser.cjs
+node --test tests/calendar-requests.browser.cjs tests/homepage-layout.browser.cjs
 ```
+
+The layout suite covers desktop, phone, and iPad profiles. To run it with Playwright WebKit installed, set the `CWB_BROWSER_ENGINE` environment variable to `webkit` and run `node --test tests/homepage-layout.browser.cjs`.
 
 The requirements below describe the earlier December 11 care workflow development; references to the previous role selector describe that earlier design.
 

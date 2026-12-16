@@ -77,7 +77,8 @@ button, select, .button, .nav-link { touch-action: manipulation; }
   color: var(--white);
 }
 .brand, .rail-note { margin-inline: .65rem; }
-.brand { padding-bottom: 1.85rem; }
+.brand { display: block; min-width: 0; min-height: 44px; margin-bottom: 1.85rem; border-radius: var(--radius); text-decoration: none; }
+.brand:hover .brand-name { text-decoration: underline; text-underline-offset: .16em; }
 .brand-name { display: block; max-inline-size: 11ch; font-size: 1.47rem; font-weight: 660; line-height: 1.1; letter-spacing: -.04em; }
 .brand-meta { display: block; margin-top: .6rem; font-size: .79rem; color: var(--rail-muted); }
 .rail nav { width: 100%; }
@@ -126,7 +127,7 @@ select { cursor: pointer; }
 .button--quiet { background: transparent; border-color: transparent; color: var(--muted); }
 .button--danger { color: var(--danger); border-color: var(--danger); }
 .button--danger:hover { background: var(--danger-bg); border-color: var(--danger); }
-.page { flex: 1; padding-block: 2.15rem 2.8rem; }
+.page { flex: 1; padding-block: 2.15rem 2.8rem; overflow-wrap: anywhere; }
 .page-head { margin-bottom: 1.65rem; }
 .eyebrow { margin-bottom: .55rem; color: var(--accent); font-weight: 670; font-size: .84rem; }
 .page-head p:last-child { max-width: 62ch; margin-top: .55rem; color: var(--muted); }
@@ -297,7 +298,7 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
 .calendar-requests header .meta { margin-top: .25rem; }
 .request-picker { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .6rem; align-items: end; margin-top: .75rem; }
 .request-picker .button:disabled { opacity: .55; cursor: not-allowed; }
-.request-history summary { min-height: 2rem; cursor: pointer; font-weight: 650; }
+.request-history summary { min-height: 44px; padding-block: .55rem; cursor: pointer; font-weight: 650; }
 .request-history[open] > .stack { margin-top: .65rem; }
 .service-category { display: table; padding: .25rem .5rem; }
 .handover-entry { padding-block: .65rem; border-top: 1px solid var(--line); }
@@ -356,7 +357,7 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
 @media (max-width: 1070px) {
   .app { grid-template-columns: 1fr; }
   .rail { padding: max(1rem, env(safe-area-inset-top)) var(--page-pad) .65rem; }
-  .brand { margin: 0; padding: 0; }
+  .brand { margin: 0; }
   .brand-name { max-inline-size: none; font-size: 1.26rem; }
   .brand-meta { margin-top: .15rem; }
   .rail-note, .nav-label { display: none; }
@@ -502,11 +503,11 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
 #public-home h1,#public-home h2,#public-home h3{color:#1C3177}
 #public-home ul,#public-home ol{list-style:none;margin:0;padding:0}
 .lp-wrap{width:100%;max-width:86rem;margin-inline:auto;padding-inline:var(--page-pad)}
-.lp-head{background:#fff;position:relative}
+.lp-head{background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 1px 0 #CAD5E9}
 .lp-head .lp-wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;padding-block:.75rem}
 .lp-head .public-brand img{width:66px;height:44px;object-fit:cover}
 .lp-head nav{display:flex;gap:.5rem}
-.lp-head nav a{padding:.65rem 1rem;border-radius:10px;text-decoration:none;font-weight:650}
+.lp-head nav a{display:flex;align-items:center;min-height:44px;padding:.65rem 1rem;border-radius:10px;text-decoration:none;font-weight:650}
 .lp-head nav a:hover,.lp-head nav a[aria-current]{background:#FCEAF2;color:#A82860}
 .lp-menu{display:none;min-height:44px;border:1px solid #7F96C2;border-radius:8px;background:#fff;color:#1C3177;padding:0 .9rem}
 .lp-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.6rem 1.4rem;border:1px solid #1C3177;border-radius:9px;background:#1C3177;color:#fff;font-weight:650;text-decoration:none;text-align:center;transition:background .2s}
@@ -521,9 +522,13 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
 .lp-lead{font-size:1.25rem;font-weight:700;color:#1C3177;line-height:1.35;margin-bottom:.75rem!important}
 .lp-actions{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:1.5rem}
 .lp-art{width:100%;height:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
-.lp-sec{padding-block:2rem}
-.lp-sec:focus,.lp-how:focus{outline:none}
-#public-home .lp-bar{font-size:1.7rem;border-left:6px solid #DE5C8E;padding-left:.8rem;margin-bottom:1.25rem}
+.lp-sec{padding-block:clamp(1.5rem,4vw,2.5rem)}
+.lp-sec+.lp-sec{border-top:1px solid #E1E6F2}
+.lp-sec:focus-visible,.lp-how:focus-visible{outline-offset:-3px}
+#public-home .lp-section-heading h2{font-size:clamp(1.4rem,2.5vw,1.7rem)}
+.lp-sec .lp-section-heading{margin-bottom:1rem}
+.lp-section-label{margin-bottom:.3rem;color:#96345C;font-size:.85rem;font-weight:700}
+.lp-section-heading h2+p{margin-top:.4rem}
 .lp-features{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1rem}
 .lp-features li{background:#fff;border:1px solid #E1E6F2;border-radius:14px;padding:1.1rem;font-size:.9rem}
 .lp-features h3{margin-block:.8rem .4rem}
@@ -531,8 +536,8 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
 .lp-features .lp-ic,.lp-how .lp-ic{width:58px;height:58px;padding:13px;border-radius:14px;color:#1C3177;background:#E9EEF8}
 #public-home .p .lp-ic{color:#B93470;background:#FCEAF2}
 #public-home .v .lp-ic{color:#6540A0;background:#F0E8FA}
-.lp-how{display:flex;align-items:center;gap:2rem;padding-block:1.5rem;background:#FCEAF2;border-radius:24px;width:calc(100% - 2rem);max-width:84rem}
-.lp-how>div{flex:0 0 14rem}
+.lp-how{display:flex;align-items:center;gap:2rem;margin-top:clamp(1.5rem,4vw,2.5rem);padding-block:1.5rem;background:#FCEAF2;border-radius:24px;width:calc(100% - 2rem);max-width:84rem}
+.lp-how>.lp-section-heading{flex:0 0 14rem}
 #public-home .lp-how ol{display:flex;flex:1;gap:2.2rem}
 .lp-how li{display:flex;flex:1;gap:.8rem;align-items:center;position:relative;font-size:.9rem}
 .lp-how .lp-ic{border-radius:50%}
@@ -542,12 +547,28 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
 .lp-future li{border:1px dashed #7F96C2;border-radius:12px;padding:1rem;color:#1C3177}
 .lp-foot{background:#1C3177;color:#fff;margin-top:auto;font-size:.85rem}
 .lp-foot .lp-wrap{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;padding-block:1.5rem}
-@media(max-width:1150px){.lp-features{grid-template-columns:repeat(3,minmax(0,1fr))}.lp-how{flex-direction:column;align-items:stretch}.lp-how>div{flex:none}}
-@media(max-width:900px){.lp-hero .lp-wrap{grid-template-columns:minmax(0,1fr)}.lp-art{max-width:42rem;margin-inline:auto}.lp-menu{display:block;margin-left:auto}.lp-head nav{display:none;order:5;width:100%;flex-direction:column}.lp-head nav.open{display:flex}}
+@media(max-width:1150px){.lp-features{grid-template-columns:repeat(3,minmax(0,1fr))}.lp-how{flex-direction:column;align-items:stretch}.lp-how>.lp-section-heading{flex:none}}
+@media(max-width:900px){
+  .lp-hero .lp-wrap{grid-template-columns:minmax(0,1fr)}
+  .lp-art{max-width:42rem;margin-inline:auto}
+  .lp-head .public-brand{flex:1 1 0}
+  .lp-menu{display:block;flex:none}
+  .lp-login{flex:none}
+  .lp-head nav{display:none;order:1;flex:1 0 100%;flex-direction:column;gap:.15rem}
+  .lp-head nav.open{display:flex}
+}
 @media(max-width:700px){#public-home .lp-how ol{flex-direction:column}.lp-how li+li::before{content:"⌄";left:1.3rem;top:-2.4rem}#public-home .lp-future{grid-template-columns:1fr}}
-@media(max-width:520px){.lp-features{grid-template-columns:minmax(0,1fr)}.lp-actions .lp-btn{width:100%}.lp-head .public-brand small{display:none}.lp-head .public-brand img{width:44px}.lp-login{padding-inline:.8rem}.lp-login svg{display:none}}
-.lp-head{position:sticky;top:0;z-index:5;box-shadow:0 1px 0 #CAD5E9}
-#home-title,#about,#features,#vision{scroll-margin-top:5.5rem}
+@media(max-width:520px){
+  .lp-features{grid-template-columns:minmax(0,1fr)}
+  .lp-actions .lp-btn{width:100%}
+  .lp-head .lp-wrap{gap:.55rem}
+  .lp-head .public-brand{gap:.45rem}
+  .lp-head .public-brand small{display:none}
+  .lp-head .public-brand img{width:44px}
+  .lp-menu,.lp-login{padding-inline:.65rem}
+  .lp-login svg{display:none}
+}
+#home-title,#about,#features,#vision{scroll-margin-top:calc(var(--lp-header-height,5.5rem) + .75rem)}
 .lp-hero{background:#E9EEF8}
 .lp-art{mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(ellipse closest-side,#000 75%,transparent 112%);mask-image:radial-gradient(ellipse closest-side,#000 75%,transparent 112%)}
 </style>
@@ -558,7 +579,7 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
 <header class="lp-head"><div class="lp-wrap">
 <a class="public-brand" href="#home"><img src="./icon.png" alt="" width="66" height="44"><span><strong>Care Without Barriers</strong><small>2050 · GATI 11, Group 5</small></span></a>
 <button type="button" class="lp-menu" aria-expanded="false" aria-controls="lp-nav">Menu</button>
-<nav id="lp-nav" aria-label="Homepage"><a href="#home-title" aria-current="true">Home</a><a href="#about">About</a><a href="#features">Features</a><a href="#vision">Our Vision</a></nav>
+<nav id="lp-nav" aria-label="Homepage"><a href="#home-title" aria-current="location">Home</a><a href="#about">About</a><a href="#features">Features</a><a href="#vision">Our Vision</a></nav>
 <a class="lp-btn lp-login" href="#login"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Log in</a>
 </div></header>
 <main id="home-content" tabindex="-1">
@@ -570,9 +591,37 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
 <div class="lp-actions"><a class="lp-btn" href="#login">Log in to your care workspace →</a><a class="lp-btn lp-ghost" href="#about">See how it works</a></div></div>
 <img class="lp-art" src="./hero.webp" width="1068" height="572" alt="A multigenerational family at home looking at a tablet together, surrounded by icons for hospital, nursing, medication, health monitoring, scheduling and transport">
 </div></section>
-<section id="features" class="lp-sec lp-wrap" tabindex="-1" aria-labelledby="features-title"><h2 id="features-title" class="lp-bar">One connected care experience</h2><ul class="lp-features"><li class="b"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M19 15a6 6 0 0 1 3 6"/></svg><h3>Family Dashboard</h3><p>Understand family healthcare needs in one place.</p></li><li class="p"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/></svg><h3>Smart Calendar</h3><p>Coordinate appointments and caregiving responsibilities.</p></li><li class="v"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10.5 7.6 6.5 15.4M13.5 7.6l4 7.8M8 18h8"/></svg><h3>Care Coordination</h3><p>Connect family members, backup caregivers and drivers.</p></li><li class="b"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></svg><h3>Find Care</h3><p>Discover existing healthcare and home care services.</p></li><li class="p"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 16h6"/></svg><h3>Handover</h3><p>Communicate care progress and outstanding responsibilities.</p></li><li class="v"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 16 3 12 3 8.5A4.5 4.5 0 0 1 12 6a4.500 4.5 0 0 1 9 2.500c0 3.500-2 7.500-9 12.500Z"/><path d="M7 12h3l2-3 2 6 1-3h2"/></svg><h3>Caregiver Wellbeing</h3><p>Support caregivers in managing their workload and personal wellbeing.</p></li></ul></section>
-<section id="about" class="lp-wrap lp-how" tabindex="-1" aria-labelledby="how-title"><div><h2 id="how-title">How it works</h2><p>A simple flow to better coordinated care at home.</p></div><ol><li class="b"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/></svg><div><h3>PLAN</h3><p>Organize family healthcare information, schedules and care needs.</p></div></li><li class="p"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><div><h3>CONNECT</h3><p>Access family caregivers, existing healthcare services and appropriate support.</p></div></li><li class="v"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 16 3 12 3 8.5A4.5 4.5 0 0 1 12 6a4.500 4.5 0 0 1 9 2.500c0 3.500-2 7.500-9 12.500Z"/><path d="M7 12h3l2-3 2 6 1-3h2"/></svg><div><h3>SUPPORT</h3><p>Maintain continuity of care and protect caregiver wellbeing.</p></div></li></ol></section>
-<section id="vision" class="lp-sec lp-wrap" tabindex="-1" aria-labelledby="vision-title"><h2 id="vision-title" class="lp-bar">Quality healthcare accessible from every home, for everyone.</h2>
+<section id="about" class="lp-wrap lp-how" tabindex="-1" aria-labelledby="about-label how-title">
+  <header class="lp-section-heading">
+    <p id="about-label" class="lp-section-label">About</p>
+    <h2 id="how-title">How it works</h2>
+    <p>A simple flow to better coordinated care at home.</p>
+  </header>
+  <ol>
+    <li class="b"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/></svg><div><h3>PLAN</h3><p>Organize family healthcare information, schedules and care needs.</p></div></li>
+    <li class="p"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><div><h3>CONNECT</h3><p>Access family caregivers, existing healthcare services and appropriate support.</p></div></li>
+    <li class="v"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 16 3 12 3 8.5A4.5 4.5 0 0 1 12 6a4.500 4.5 0 0 1 9 2.500c0 3.500-2 7.500-9 12.500Z"/><path d="M7 12h3l2-3 2 6 1-3h2"/></svg><div><h3>SUPPORT</h3><p>Maintain continuity of care and protect caregiver wellbeing.</p></div></li>
+  </ol>
+</section>
+<section id="features" class="lp-sec lp-wrap" tabindex="-1" aria-labelledby="features-label features-title">
+  <header class="lp-section-heading">
+    <p id="features-label" class="lp-section-label">Features</p>
+    <h2 id="features-title">One connected care experience</h2>
+  </header>
+  <ul class="lp-features">
+    <li class="b"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M19 15a6 6 0 0 1 3 6"/></svg><h3>Family Dashboard</h3><p>Understand family healthcare needs in one place.</p></li>
+    <li class="p"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/></svg><h3>Smart Calendar</h3><p>Coordinate appointments and caregiving responsibilities.</p></li>
+    <li class="v"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10.5 7.6 6.5 15.4M13.5 7.6l4 7.8M8 18h8"/></svg><h3>Care Coordination</h3><p>Connect family members, backup caregivers and drivers.</p></li>
+    <li class="b"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></svg><h3>Find Care</h3><p>Discover existing healthcare and home care services.</p></li>
+    <li class="p"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 16h6"/></svg><h3>Handover</h3><p>Communicate care progress and outstanding responsibilities.</p></li>
+    <li class="v"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 16 3 12 3 8.5A4.5 4.5 0 0 1 12 6a4.500 4.5 0 0 1 9 2.500c0 3.500-2 7.500-9 12.500Z"/><path d="M7 12h3l2-3 2 6 1-3h2"/></svg><h3>Caregiver Wellbeing</h3><p>Support caregivers in managing their workload and personal wellbeing.</p></li>
+  </ul>
+</section>
+<section id="vision" class="lp-sec lp-wrap" tabindex="-1" aria-labelledby="vision-label vision-title">
+  <header class="lp-section-heading">
+    <p id="vision-label" class="lp-section-label">Our Vision</p>
+    <h2 id="vision-title">Quality healthcare accessible from every home, for everyone.</h2>
+  </header>
 <p>Our vision is to connect families, existing healthcare services and emerging smart home technologies through one accessible healthcare ecosystem.</p>
 <p class="lp-note">Future directions, not yet available in this prototype:</p>
 <ul class="lp-future"><li>Integration with existing healthcare services</li><li>Connected healthcare hardware and smart home technologies</li><li>Inclusive and accessible home healthcare</li></ul></section>
@@ -621,10 +670,10 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
 <div class="app" id="care-workspace" hidden>
   <aside class="rail">
     <div class="rail-top">
-      <div class="brand">
+      <a class="brand" id="workspace-home-link" href="#dash" aria-label="Care Without Barriers, Family Dashboard">
         <span class="brand-name" translate="no">Care Without Barriers</span>
         <span class="brand-meta">2050 · GATI 11, Group 5</span>
-      </div>
+      </a>
       <button type="button" class="button nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="care-nav">Menu</button>
     </div>
     <nav id="care-nav" aria-label="Care workspace"></nav>
@@ -663,6 +712,7 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
 <script>
 (() => {
   const root = document.querySelector('#public-home');
+  const header = root.querySelector('.lp-head');
   const menu = root.querySelector('.lp-menu');
   const nav = root.querySelector('#lp-nav');
   const setMenu = open => { nav.classList.toggle('open', open); menu.setAttribute('aria-expanded', String(open)); };
@@ -673,11 +723,17 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
     if (!link) return;
     event.preventDefault();
     setMenu(false);
-    const target = root.querySelector(link.getAttribute('href'));
+    // Measure the closed header because the menu and the brand can wrap.
+    root.style.setProperty('--lp-header-height', header.offsetHeight + 'px');
+    const destination = link.getAttribute('href');
+    const target = root.querySelector(destination);
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
     target.focus({ preventScroll: true });
-    nav.querySelectorAll('a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === link.getAttribute('href')));
+    nav.querySelectorAll('a').forEach(anchor => {
+      if (anchor.getAttribute('href') === destination) anchor.setAttribute('aria-current', 'location');
+      else anchor.removeAttribute('aria-current');
+    });
   });
 })();
 </script>

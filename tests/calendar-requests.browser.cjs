@@ -63,6 +63,8 @@ async function signIn(page, role, destination = homeHeadings[role]) {
 }
 
 async function navigate(page, label) {
+  const menu = page.locator('#nav-toggle');
+  if (await menu.isVisible() && await menu.getAttribute('aria-expanded') === 'false') await menu.click();
   await link(page.locator('#care-nav'), label).click();
   await heading(page, label).waitFor();
 }

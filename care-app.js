@@ -320,19 +320,20 @@
     const first = Math.min(8 * 60, ...rows.map(row => toMin(row.start)));
     const last = Math.max(20 * 60, ...rows.map(row => toMin(row.end)));
     const position = value => (value - first) * 100 / (last - first);
-    const timeline = rows.length ? `<section class="schedule"><h2>Schedule overview</h2><div class="timeline">
+    const timeline = rows.length ? `<div class="schedule"><div class="timeline">
       <div class="timeline-axis"><div class="timeline-ticks">${[8, 11, 14, 17, 20].map(hour =>
         `<span style="left:${position(hour * 60)}%">${String(hour).padStart(2, '0')}:00</span>`).join('')}</div></div>
       ${rows.map(row => `<div class="timeline-row"><span class="timeline-person">${esc(row.label)}</span><div class="timeline-lane">
         <span class="slot ${row.style}" style="--position:${position(toMin(row.start))}%;--length:${Math.max(4, position(toMin(row.end)) - position(toMin(row.start)))}%">
-          ${esc(row.label)} <time>${timeRange(row)}</time></span></div></div>`).join('')}</div></section>` : '';
+          ${esc(row.label)} <time>${timeRange(row)}</time></span></div></div>`).join('')}</div></div>` : '';
     const schedule = timeline + events.map(event => panel(`<h3>${esc(event.title)}</h3><p>${timeRange(event)}</p>
       ${actions(allowedButton('event', event.id, 'Edit appointment / event'))}`)).join('') +
       taskCards(tasks, 'No accepted assignments for this demo day.') + restCard() +
       actions(allowedButton('newTask', '', 'Create task', 'button--primary'), allowedButton('newEvent', '', 'Create event'));
     return `<div class="no-print"><a href="${requestsHash}">Go to Requests</a></div>
       ${hasPending ? controls : ''}
-      <section id="calendar-schedule" class="stack" aria-label="Care schedule">${schedule}</section>
+      <section id="calendar-schedule" class="stack" aria-labelledby="calendar-schedule-heading">
+        <h2 id="calendar-schedule-heading">Care schedule</h2>${schedule}</section>
       ${hasPending ? '' : controls}`;
   }
 
@@ -841,12 +842,18 @@
     if (restoreFocus && trigger.isConnected) trigger.focus();
   }
 
+  function focusEditor(section) {
+    const heading = section.querySelector('h2');
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: 'start' });
+  }
+
   function openForm(trigger) {
     const action = trigger.dataset.a;
     const id = trigger.dataset.id || '';
     if (!Care.canAct(state, action, id)) return say('This action is no longer available in your current role.');
     if (editor?.trigger === trigger) {
-      editor.section.querySelector('h2').focus();
+      focusEditor(editor.section);
       return;
     }
     const context = {
@@ -875,7 +882,7 @@
     editor = { section, trigger, context, form: section.querySelector('form'), isRequest: definition.isRequest,
       instructionsByHelper: new Map(), draftKey: null };
     if (editor.isRequest) setRequestFields('open');
-    section.querySelector('h2').focus();
+    focusEditor(section);
   }
 
   function clearFormErrors(form) {
@@ -1134,16 +1141,29 @@
     passwordToggle.textContent = showing ? 'Hide' : 'Show';
     passwordToggle.setAttribute('aria-pressed', String(showing));
   });
+  const dashboardLink = document.querySelector('#workspace-home-link');
   const navToggle = document.querySelector('#nav-toggle');
   const rail = document.querySelector('.rail');
-  navToggle.addEventListener('click', () => {
-    const open = rail.classList.toggle('nav-open');
+  function setNavOpen(open) {
+    rail.classList.toggle('nav-open', open);
     navToggle.setAttribute('aria-expanded', String(open));
-  });
+  }
+  navToggle.addEventListener('click', () => setNavOpen(!rail.classList.contains('nav-open')));
   nav.addEventListener('click', event => {
-    if (!event.target.closest('.nav-link')) return;
-    rail.classList.remove('nav-open');
-    navToggle.setAttribute('aria-expanded', 'false');
+    if (event.target.closest('.nav-link')) setNavOpen(false);
+  });
+  dashboardLink.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!requireSession()) {
+      event.preventDefault();
+      return;
+    }
+    setNavOpen(false);
+    if (location.hash === dashboardLink.hash) {
+      event.preventDefault();
+      focusView();
+    }
+    window.scrollTo(0, 0);
   });
 
   document.querySelector('#logout').addEventListener('click', () => {
