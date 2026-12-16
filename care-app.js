@@ -442,6 +442,26 @@
     return `<p class="service-category" style="background:${bg};color:${fg}">${value}</p>`;
   }
 
+  function emergencyNumbers() {
+    const countryContacts = [
+      ['Thailand', [['Medical emergency / ambulance', '1669'], ['Police', '191'], ['Fire and rescue', '199']]],
+      ['Japan', [['Fire or ambulance', '119'], ['Police', '110']]]
+    ];
+    return `<section class="emergency-numbers section-space" aria-labelledby="emergency-numbers-title">
+      <h2 id="emergency-numbers-title">Emergency numbers</h2>
+      <p>Use the number for the country you are in.</p>
+      <div class="service-grid">
+        ${countryContacts.map(([place, contacts]) => panel(
+          `<h3>${esc(place)}</h3><ul class="emergency-list">${contacts.map(([service, number]) =>
+            `<li><a class="emergency-link" href="tel:${esc(number)}" tabindex="0"
+              aria-label="${esc(service)}, ${esc(number)}, ${esc(place)}">
+              <span>${esc(service)}</span><span class="emergency-number">${esc(number)}</span>
+            </a></li>`).join('')}</ul>`
+        )).join('')}
+      </div>
+    </section>`;
+  }
+
   function findCare() {
     const inCategory = item => category === 'All' || item[0] === category;
     const filters = categories.map(value =>
@@ -463,8 +483,7 @@
     return `<div class="filters no-print" role="group" aria-label="Country">${countryFilters}</div>
       <div class="filters no-print" role="group" aria-label="Service categories">${filters}</div>
       <h2>Provider websites and resources</h2><div class="service-grid">${publicCards || panel('No listings for this country and category.')}</div>${samples}${activity}
-      <h2 class="section-space">Emergency numbers</h2><p>Use the number for the country you are in.</p>
-      ${panel('<h3>Thailand</h3><p>Medical emergency / ambulance <a href="tel:1669">1669</a> · Police <a href="tel:191">191</a> · Fire and rescue <a href="tel:199">199</a></p><h3>Japan</h3><p>Fire or ambulance <a href="tel:119">119</a> · Police <a href="tel:110">110</a></p><p class="meta">Source: supplied requirements, checked 11 December 2026 (Thailand government/BMA; JNTO/FDMA).</p>')}`;
+      ${emergencyNumbers()}`;
   }
 
   function handover() {

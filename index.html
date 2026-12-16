@@ -301,6 +301,31 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
 .request-history summary { min-height: 44px; padding-block: .55rem; cursor: pointer; font-weight: 650; }
 .request-history[open] > .stack { margin-top: .65rem; }
 .service-category { display: table; padding: .25rem .5rem; }
+.emergency-numbers > p { margin-block: .35rem .85rem; color: var(--muted); }
+.emergency-list { margin-top: .5rem; padding: 0; list-style: none; }
+.emergency-list li + li { border-top: 1px solid var(--line); }
+.emergency-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  min-height: 44px;
+  padding: .45rem .55rem;
+  border-radius: var(--radius);
+  font-weight: 650;
+  text-decoration: none;
+}
+.emergency-link:hover, .emergency-link:focus-visible { background: var(--soft-blue); }
+.emergency-number {
+  flex: none;
+  color: var(--accent);
+  font-size: clamp(1.75rem, 3vw, 2rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.12;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
 .handover-entry { padding-block: .65rem; border-top: 1px solid var(--line); }
 .public-screen { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
 .public-header { background: var(--surface); border-bottom: 1px solid var(--line); }

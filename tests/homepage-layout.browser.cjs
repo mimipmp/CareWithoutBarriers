@@ -245,6 +245,79 @@ for (const [label, device] of [
   });
 }
 
+for (const [label, device, stacked] of [
+  ['desktop', desktop, false], ['320px phone', smallPhone, true], ['390px phone', phone, true],
+  ['iPad portrait', iPadPortrait, false], ['iPad landscape', iPadLandscape, false]
+]) {
+  test(`${label} displays readable emergency numbers with the correct phone links`, async () => {
+    await inDemo(device, async (page, activate) => {
+      await signIn(page, activate, stacked ? 'noi' : 'MM');
+      await openWorkspaceView(page, activate, 'Find Care');
+      const contacts = page.getByRole('region', { name: 'Emergency numbers', exact: true });
+      await contacts.waitFor();
+      assert.equal(await contacts.getByText('Use the number for the country you are in.', { exact: true }).isVisible(), true);
+      assert.equal(await contacts.getByText(/^Source:/i).count(), 0);
+
+      const cards = contacts.getByRole('article');
+      const positions = await cards.evaluateAll(items => items.map(item => item.getBoundingClientRect().toJSON()));
+      assert.equal(positions.length, 2);
+      const [thailand, japan] = positions;
+      assert.ok(stacked ? japan.top >= thailand.bottom : japan.left >= thailand.right);
+
+      const entries = [
+        ['Thailand', 'Medical emergency / ambulance', '1669'],
+        ['Thailand', 'Police', '191'],
+        ['Thailand', 'Fire and rescue', '199'],
+        ['Japan', 'Fire or ambulance', '119'],
+        ['Japan', 'Police', '110']
+      ];
+      for (const [country, service, number] of entries) {
+        const card = cards.filter({ has: page.getByRole('heading', { name: country, exact: true }) });
+        const phoneLink = link(card, `${service}, ${number}, ${country}`);
+        assert.equal(await phoneLink.getAttribute('href'), 'tel:' + number);
+        assert.equal(await phoneLink.getByText(service, { exact: true }).isVisible(), true);
+        const target = await phoneLink.getByText(number, { exact: true }).evaluate(digits => ({
+          fontSize: parseFloat(getComputedStyle(digits).fontSize),
+          weight: Number(getComputedStyle(digits).fontWeight),
+          height: digits.closest('a').getBoundingClientRect().height
+        }));
+        assert.ok(target.fontSize >= 28 && target.weight >= 700 && target.height >= 44,
+          `${country} ${service} should have large, bold digits and a 44px tap target`);
+      }
+      await assertNoPageOverflow(page, 'Find Care emergency numbers');
+      await activate(button(page.getByRole('group', { name: 'Country' }), 'Japan'));
+      await activate(button(page.getByRole('group', { name: 'Service categories' }), 'Transport'));
+      assert.equal(await contacts.getByRole('link').count(), 5);
+
+      const first = link(contacts, 'Medical emergency / ambulance, 1669, Thailand');
+      await contacts.evaluate(section => {
+        section.addEventListener('click', event => {
+          const phoneLink = event.target.closest('a[href^="tel:"]');
+          if (!phoneLink) return;
+          event.preventDefault();
+          section.dataset.activatedPhone = phoneLink.getAttribute('href');
+        }, { once: true });
+      });
+      await activate(first.getByText('Medical emergency / ambulance', { exact: true }));
+      assert.equal(await contacts.getAttribute('data-activated-phone'), 'tel:1669');
+
+      await first.focus();
+      await page.keyboard.press('Tab');
+      const keyboardTarget = await page.evaluate(() => ({
+        href: document.activeElement?.getAttribute('href'),
+        focusVisible: document.activeElement?.matches(':focus-visible')
+      }));
+      assert.deepEqual(keyboardTarget, { href: 'tel:191', focusVisible: true });
+
+      if (device === desktop) {
+        await page.emulateMedia({ media: 'print' });
+        assert.equal(await contacts.isVisible(), true);
+        assert.equal(await contacts.getByRole('link').count(), 5);
+      }
+    });
+  });
+}
+
 test('the signed-in menu and calendar adapt on either side of their layout breakpoints', async () => {
   await inDemo(desktop, async (page, activate) => {
     await signIn(page, activate, 'MM');
