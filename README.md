@@ -23,9 +23,7 @@ Open [index.html](index.html) in a browser. The December 15 demonstration now op
 Usernames are case-insensitive; passwords are exact and case-sensitive. A successful login opens the relevant dashboard, displays the account identity and uses its existing role permissions. The former role selector is removed. **Log out** returns to the public homepage and clears the login session without deleting shared care records.
 
 The fixed account database is in `users.js` and the session functions are in `auth.js`. The session stores only the account ID in browser `sessionStorage`; fictional care records remain shared across demo accounts in `localStorage`. Refreshing a tab retains its authenticated session. Log out before switching accounts. A tab with no valid session cannot navigate into the workspace through the normal application interface.
-
 This is a static demonstration, not production authentication. The credentials and role rules are visible in the frontend source, and browser storage is user-editable. Do not enter real health information or use the prototype to protect access to private records. Care records do not synchronize across devices or browsers.
-
 Run the account and care-model regression tests from the project directory:
 
 ```sh
