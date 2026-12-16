@@ -497,57 +497,84 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
   .calendar-list { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
   .calendar-caption { display: none; }
 }
+
+#public-home{background:#F7F8FC;color:#475569}
+#public-home h1,#public-home h2,#public-home h3{color:#1C3177}
+#public-home ul,#public-home ol{list-style:none;margin:0;padding:0}
+.lp-wrap{width:100%;max-width:86rem;margin-inline:auto;padding-inline:var(--page-pad)}
+.lp-head{background:#fff;position:relative}
+.lp-head .lp-wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;padding-block:.75rem}
+.lp-head .public-brand img{width:66px;height:44px;object-fit:cover}
+.lp-head nav{display:flex;gap:.5rem}
+.lp-head nav a{padding:.65rem 1rem;border-radius:10px;text-decoration:none;font-weight:650}
+.lp-head nav a:hover,.lp-head nav a[aria-current]{background:#FCEAF2;color:#A82860}
+.lp-menu{display:none;min-height:44px;border:1px solid #7F96C2;border-radius:8px;background:#fff;color:#1C3177;padding:0 .9rem}
+.lp-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.6rem 1.4rem;border:1px solid #1C3177;border-radius:9px;background:#1C3177;color:#fff;font-weight:650;text-decoration:none;text-align:center;transition:background .2s}
+.lp-btn:hover{background:#2F478C}
+.lp-ghost{background:#fff;color:#1C3177}.lp-ghost:hover{background:#E9EEF8}
+.lp-hero{background:linear-gradient(110deg,#F7F8FC,#FCEAF2 45%,#E9EEF8)}
+.lp-hero .lp-wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:1rem}
+.lp-hero .lp-wrap>div{padding-block:2rem}
+.lp-tag{display:inline-block;background:#E0E3FA;color:#1C3177;border-radius:8px;padding:.35rem .9rem;font-weight:650;font-size:.9rem}
+#public-home h1{font-size:clamp(2.5rem,5vw,4.3rem);line-height:1.02;margin-block:1rem}
+#public-home h1 span{color:#DE5C8E}
+.lp-lead{font-size:1.25rem;font-weight:700;color:#1C3177;line-height:1.35;margin-bottom:.75rem!important}
+.lp-actions{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:1.5rem}
+.lp-art{width:100%;height:auto;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.lp-sec{padding-block:2rem}
+.lp-sec:focus,.lp-how:focus{outline:none}
+#public-home .lp-bar{font-size:1.7rem;border-left:6px solid #DE5C8E;padding-left:.8rem;margin-bottom:1.25rem}
+.lp-features{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1rem}
+.lp-features li{background:#fff;border:1px solid #E1E6F2;border-radius:14px;padding:1.1rem;font-size:.9rem}
+.lp-features h3{margin-block:.8rem .4rem}
+.lp-ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lp-features .lp-ic,.lp-how .lp-ic{width:58px;height:58px;padding:13px;border-radius:14px;color:#1C3177;background:#E9EEF8}
+#public-home .p .lp-ic{color:#B93470;background:#FCEAF2}
+#public-home .v .lp-ic{color:#6540A0;background:#F0E8FA}
+.lp-how{display:flex;align-items:center;gap:2rem;padding-block:1.5rem;background:#FCEAF2;border-radius:24px;width:calc(100% - 2rem);max-width:84rem}
+.lp-how>div{flex:0 0 14rem}
+#public-home .lp-how ol{display:flex;flex:1;gap:2.2rem}
+.lp-how li{display:flex;flex:1;gap:.8rem;align-items:center;position:relative;font-size:.9rem}
+.lp-how .lp-ic{border-radius:50%}
+.lp-how li+li::before{content:"›";position:absolute;left:-1.5rem;font-size:2rem;color:#6540A0}
+.lp-note{margin-block:1.25rem .6rem!important;font-weight:700}
+#public-home .lp-future{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.lp-future li{border:1px dashed #7F96C2;border-radius:12px;padding:1rem;color:#1C3177}
+.lp-foot{background:#1C3177;color:#fff;margin-top:auto;font-size:.85rem}
+.lp-foot .lp-wrap{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;padding-block:1.5rem}
+@media(max-width:1150px){.lp-features{grid-template-columns:repeat(3,minmax(0,1fr))}.lp-how{flex-direction:column;align-items:stretch}.lp-how>div{flex:none}}
+@media(max-width:900px){.lp-hero .lp-wrap{grid-template-columns:minmax(0,1fr)}.lp-art{max-width:42rem;margin-inline:auto}.lp-menu{display:block;margin-left:auto}.lp-head nav{display:none;order:5;width:100%;flex-direction:column}.lp-head nav.open{display:flex}}
+@media(max-width:700px){#public-home .lp-how ol{flex-direction:column}.lp-how li+li::before{content:"⌄";left:1.3rem;top:-2.4rem}#public-home .lp-future{grid-template-columns:1fr}}
+@media(max-width:520px){.lp-features{grid-template-columns:minmax(0,1fr)}.lp-actions .lp-btn{width:100%}.lp-head .public-brand small{display:none}.lp-head .public-brand img{width:44px}.lp-login{padding-inline:.8rem}.lp-login svg{display:none}}
 </style>
 </head>
 <body>
 <a class="skip-link" href="#home-content">Skip to main content</a>
 <div id="public-home" class="public-screen">
-  <header class="public-header">
-    <div class="public-header-inner">
-      <a class="public-brand" href="#home">
-        <img src="./icon.png" alt="" width="44" height="44">
-        <span><strong>Care Without Barriers</strong><small>2050 · GATI 11, Group 5</small></span>
-      </a>
-      <a class="button button--primary" href="#login">Log in</a>
-    </div>
-  </header>
-  <main class="public-content" id="home-content" tabindex="-1">
-    <section class="hero" aria-labelledby="home-title">
-      <div>
-        <p class="eyebrow">Future Home Hospital · 2050</p>
-        <h1 id="home-title" tabindex="-1">Care Without Barriers 2050</h1>
-        <p class="hero-tagline">Connecting families, caregivers and healthcare services for better care at home.</p>
-        <p class="hero-intro">A family-centered care coordination platform that helps households organize care, share responsibilities and discover existing healthcare services for more accessible support at home.</p>
-        <div class="actions"><a class="button button--primary" href="#login">Log in to your care workspace</a></div>
-      </div>
-      <aside class="hero-card" aria-label="Our vision">
-        <p class="eyebrow">Our vision</p>
-        <h2>Make home healthcare easier to coordinate.</h2>
-        <ul>
-          <li>Know what care is needed, when and by whom.</li>
-          <li>Connect family members, backup caregivers and service providers.</li>
-          <li>Make existing healthcare services more visible and accessible.</li>
-          <li>Support the wellbeing of the people providing care.</li>
-        </ul>
-      </aside>
-    </section>
-    <section class="public-features" aria-labelledby="features-title">
-      <h2 id="features-title">One connected care experience</h2>
-      <div class="feature-grid">
-        <article class="panel"><h3>Family Dashboard</h3><p>Understand family healthcare needs in one place.</p></article>
-        <article class="panel"><h3>Smart Calendar</h3><p>Coordinate appointments and caregiving responsibilities.</p></article>
-        <article class="panel"><h3>Care Coordination</h3><p>Connect family members, backup caregivers and drivers.</p></article>
-        <article class="panel"><h3>Find Care</h3><p>Discover existing healthcare and home care services.</p></article>
-        <article class="panel"><h3>Handover</h3><p>Communicate care progress and outstanding responsibilities.</p></article>
-        <article class="panel"><h3>Caregiver Wellbeing</h3><p>Support caregivers in managing their workload and personal wellbeing.</p></article>
-      </div>
-    </section>
-  </main>
-  <footer class="public-footer">
-    <span>GATI 11 · Group 5 · Chulalongkorn University × Science Tokyo</span>
-    <span>Future Home Hospital 2050 · Concept prototype using fictional data</span>
-  </footer>
-  <noscript><p class="public-content">Enable JavaScript to log in and use the interactive demo.</p></noscript>
+<header class="lp-head"><div class="lp-wrap">
+<a class="public-brand" href="#home"><img src="./icon.png" alt="" width="66" height="44"><span><strong>Care Without Barriers</strong><small>2050 · GATI 11, Group 5</small></span></a>
+<button type="button" class="lp-menu" aria-expanded="false" aria-controls="lp-nav">Menu</button>
+<nav id="lp-nav" aria-label="Homepage"><a href="#home-title" aria-current="true">Home</a><a href="#about">About</a><a href="#features">Features</a><a href="#vision">Our Vision</a></nav>
+<a class="lp-btn lp-login" href="#login"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Log in</a>
+</div></header>
+<main id="home-content" tabindex="-1">
+<section class="lp-hero" aria-labelledby="home-title"><div class="lp-wrap">
+<div><p class="lp-tag">Future Home Hospital · 2050</p>
+<h1 id="home-title" tabindex="-1">Care Without Barriers <span>2050</span></h1>
+<p class="lp-lead">Connecting families, caregivers and healthcare services for better care at home.</p>
+<p>A family-centered care coordination platform that helps households organize care, share responsibilities and discover existing healthcare services for more accessible support at home.</p>
+<div class="lp-actions"><a class="lp-btn" href="#login">Log in to your care workspace →</a><a class="lp-btn lp-ghost" href="#about">See how it works</a></div></div>
+<img class="lp-art" src="./hero.webp" width="1068" height="572" alt="A multigenerational family at home looking at a tablet together, surrounded by icons for hospital, nursing, medication, health monitoring, scheduling and transport">
+</div></section>
+<section id="features" class="lp-sec lp-wrap" tabindex="-1" aria-labelledby="features-title"><h2 id="features-title" class="lp-bar">One connected care experience</h2><ul class="lp-features"><li class="b"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M19 15a6 6 0 0 1 3 6"/></svg><h3>Family Dashboard</h3><p>Understand family healthcare needs in one place.</p></li><li class="p"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/></svg><h3>Smart Calendar</h3><p>Coordinate appointments and caregiving responsibilities.</p></li><li class="v"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M10.5 7.6 6.5 15.4M13.5 7.6l4 7.8M8 18h8"/></svg><h3>Care Coordination</h3><p>Connect family members, backup caregivers and drivers.</p></li><li class="b"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-5-5"/></svg><h3>Find Care</h3><p>Discover existing healthcare and home care services.</p></li><li class="p"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 16h6"/></svg><h3>Handover</h3><p>Communicate care progress and outstanding responsibilities.</p></li><li class="v"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 16 3 12 3 8.5A4.5 4.5 0 0 1 12 6a4.500 4.5 0 0 1 9 2.500c0 3.500-2 7.500-9 12.500Z"/><path d="M7 12h3l2-3 2 6 1-3h2"/></svg><h3>Caregiver Wellbeing</h3><p>Support caregivers in managing their workload and personal wellbeing.</p></li></ul></section>
+<section id="about" class="lp-wrap lp-how" tabindex="-1" aria-labelledby="how-title"><div><h2 id="how-title">How it works</h2><p>A simple flow to better coordinated care at home.</p></div><ol><li class="b"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/></svg><div><h3>PLAN</h3><p>Organize family healthcare information, schedules and care needs.</p></div></li><li class="p"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><div><h3>CONNECT</h3><p>Access family caregivers, existing healthcare services and appropriate support.</p></div></li><li class="v"><svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 16 3 12 3 8.5A4.5 4.5 0 0 1 12 6a4.500 4.5 0 0 1 9 2.500c0 3.500-2 7.500-9 12.500Z"/><path d="M7 12h3l2-3 2 6 1-3h2"/></svg><div><h3>SUPPORT</h3><p>Maintain continuity of care and protect caregiver wellbeing.</p></div></li></ol></section>
+<section id="vision" class="lp-sec lp-wrap" tabindex="-1" aria-labelledby="vision-title"><h2 id="vision-title" class="lp-bar">Quality healthcare accessible from every home, for everyone.</h2>
+<p>Our vision is to connect families, existing healthcare services and emerging smart home technologies through one accessible healthcare ecosystem.</p>
+<p class="lp-note">Future directions, not yet available in this prototype:</p>
+<ul class="lp-future"><li>Integration with existing healthcare services</li><li>Connected healthcare hardware and smart home technologies</li><li>Inclusive and accessible home healthcare</li></ul></section>
+</main>
+<footer class="lp-foot"><div class="lp-wrap"><strong>Care Without Barriers 2050</strong><span>GATI 11 · Group 5</span><span>Chulalongkorn University × Institute of Science Tokyo</span><span>Future Home Hospital</span><span>Academic concept prototype using fictional data</span></div></footer>
+<noscript><p class="lp-wrap">Enable JavaScript to log in and use the interactive demo.</p></noscript>
 </div>
 <div id="login-screen" class="public-screen" hidden>
   <header class="public-header">
@@ -629,5 +656,26 @@ button.slot { font: inherit; font-size: .75rem; line-height: 1.2; font-weight: 6
 <script src="./auth.js"></script>
 <script src="./care-model.js"></script>
 <script src="./care-app.js"></script>
+<script>
+(() => {
+  const root = document.querySelector('#public-home');
+  const menu = root.querySelector('.lp-menu');
+  const nav = root.querySelector('#lp-nav');
+  const setMenu = open => { nav.classList.toggle('open', open); menu.setAttribute('aria-expanded', String(open)); };
+  menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  // Scroll without changing the hash, so the app router is not triggered.
+  root.addEventListener('click', event => {
+    const link = event.target.closest('a[href="#home-title"], a[href="#about"], a[href="#features"], a[href="#vision"]');
+    if (!link) return;
+    event.preventDefault();
+    setMenu(false);
+    const target = root.querySelector(link.getAttribute('href'));
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
+    target.focus({ preventScroll: true });
+    nav.querySelectorAll('a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === link.getAttribute('href')));
+  });
+})();
+</script>
 </body>
 </html>
