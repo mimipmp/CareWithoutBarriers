@@ -482,21 +482,150 @@
     }).join('') || panel('No shared handover records.');
   }
 
+  const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  let breakDuration = 30;
+
+  const dateParts = scenario => {
+    const [year, month, dayOfMonth] = scenario.date.split('-').map(Number);
+    return { year, month: monthNames[month - 1], day: dayOfMonth };
+  };
+  const minutesText = total => total + ' min';
+
+  function breakProposal() {
+    return Care.restOptions(day(), breakDuration)[0] || null;
+  }
+
+  function breakProposalMarkup() {
+    const slot = breakProposal();
+    const current = day().rest;
+    if (!slot) {
+      return `<p class="wb-proposal wb-proposal--none"><strong>No free ${breakDuration}-minute break.</strong>
+        Care or work already fills this day. Try a shorter break or choose a custom time.</p>`;
+    }
+    return `<p class="wb-proposal"><span class="wb-proposal-label">Proposed time</span>
+      <strong>${timeRange(slot)}</strong>
+      <span class="meta">${breakDuration} minutes · no overlap with your commitments or open care</span>
+      ${current ? '<span class="meta">Confirming replaces your current break.</span>' : ''}</p>`;
+  }
+
+  function updateBreakProposal() {
+    const target = page.querySelector('#break-proposal');
+    const confirm = page.querySelector('#confirm-break');
+    if (!target || !confirm) return;
+    target.innerHTML = breakProposalMarkup();
+    confirm.disabled = !breakProposal();
+  }
+
+  const segmented = (name, legend, options, selected) => `<fieldset class="wb-seg-field"><legend>${esc(legend)}</legend>
+    <div class="wb-seg">${options.map(([value, label], index) => {
+      const id = 'wb-' + name + '-' + index;
+      return `<input type="radio" class="wb-sr" id="${id}" name="${esc(name)}" value="${esc(value)}"${String(value) === String(selected) ? ' checked' : ''}>
+        <label for="${id}">${esc(label)}</label>`;
+    }).join('')}</div></fieldset>`;
+
+  function wellbeingDays(rows) {
+    return rows.map(row => {
+      const info = Care.scenarios[row.id];
+      const parts = dateParts(info);
+      const selected = row.id === day().id;
+      const status = row.open
+        ? `<span class="wb-day-status wb-day-status--open"><span class="wb-dot" aria-hidden="true"></span><b>${row.open}</b><span class="wb-word"> open</span></span>`
+        : `<span class="wb-day-status"><span class="wb-dot" aria-hidden="true"></span><span aria-hidden="true">✓</span><span class="wb-word"> Clear</span></span>`;
+      const spoken = `${info.weekday} ${parts.day} ${parts.month}, ${row.open ? row.open + ' open care task' + (row.open === 1 ? '' : 's') : 'no open care tasks'}`;
+      return `<button type="button" class="wb-day" data-a="day" data-id="${esc(row.id)}" aria-pressed="${selected}" aria-label="${esc(spoken)}">
+        <span class="wb-day-name">${info.weekday.slice(0, 3)}</span><span class="wb-day-num">${parts.day}</span>${status}</button>`;
+    }).join('');
+  }
+
+  function wellbeingDayDetail(row) {
+    const scenario = Care.scenarios[day().id];
+    const parts = dateParts(scenario);
+    const open = day().tasks.filter(task => Care.needsCoverage(day(), task));
+    return `<div class="wb-detail" aria-live="polite">
+      <h3>${scenario.weekday}, ${parts.day} ${parts.month}<span class="meta"> · ${esc(scenario.title)}</span></h3>
+      <dl class="wb-stats">
+        <div><dt>Confirmed care</dt><dd>${minutesText(row.confirmed)}</dd></div>
+        <div><dt>Open tasks</dt><dd>${row.open}</dd></div>
+        <div><dt>Planned rest</dt><dd>${minutesText(row.rest)}</dd></div></dl>
+      ${open.length ? `<ul class="wb-open-list">${open.map(task =>
+        `<li><span>${esc(task.recipient)} · ${esc(task.type)} · ${timeRange(task)}</span>${chip('Needs coverage')}</li>`).join('')}</ul>`
+        : '<p class="meta">Every care task today has a confirmed helper.</p>'}</div>`;
+  }
+
+  function wellbeingBreak() {
+    const rest = day().rest;
+    return `<section class="panel wb-card editor-anchor" aria-labelledby="wb-break-title">
+      <h2 id="wb-break-title">Plan your break</h2>
+      ${rest ? `<p class="wb-current">Planned break: <strong>${timeRange(rest)}</strong> ${chip(restLabel())}</p>` : ''}
+      ${segmented('break-duration', 'Break length', Care.durations.map(value => [value, value + ' min']), breakDuration)}
+      <div id="break-proposal" aria-live="polite">${breakProposalMarkup()}</div>
+      <div class="actions no-print">
+        <button type="button" class="button button--primary" id="confirm-break" data-a="confirmBreak"${breakProposal() ? '' : ' disabled'}>${rest ? 'Replace break in calendar' : 'Add break to calendar'}</button>
+        ${button('rest', '', 'Choose a custom time')}
+        ${rest ? button('removeRest', '', 'Remove break', 'button--quiet') : ''}</div></section>`;
+  }
+
+  const checkInChoices = { Sleep: ['Poor', 'OK', 'Good'], Energy: ['Low', 'Medium', 'High'], Stress: ['Low', 'Medium', 'High'] };
+
+  function wellbeingCheckIn() {
+    const current = day().ci;
+    const groups = Object.entries(checkInChoices).map(([name, options]) => {
+      const existing = current[name] || '';
+      const values = existing && !options.includes(existing) ? [...options, existing] : options;
+      return segmented('ci-' + name, name, [['', 'Skip'], ...values.map(value => [value, value])], existing);
+    }).join('');
+    const hasCheckIn = Object.values(current).some(Boolean);
+    const history = Object.values(state.scenariosById).map(item => {
+      const cell = key => item.ci[key] ? esc(item.ci[key]) : '<span aria-label="Not recorded">–</span>';
+      return `<tr${item.id === day().id ? ' aria-current="true"' : ''}><th scope="row">${esc(Care.scenarios[item.id].weekday.slice(0, 3))} ${dateParts(Care.scenarios[item.id]).day}</th>
+        <td>${cell('Sleep')}</td><td>${cell('Energy')}</td><td>${cell('Stress')}</td></tr>`;
+    }).join('');
+    return `<section class="panel wb-card editor-anchor no-print" aria-labelledby="wb-ci-title">
+      <h2 id="wb-ci-title">How are you feeling?</h2>
+      <p class="meta">Private check-in for ${Care.scenarios[day().id].weekday}. Only you can see it. Every question is optional.</p>
+      <div class="wb-ci" data-wb-ci>${groups}</div>
+      <div class="actions">
+        <button type="button" class="button button--primary" data-a="saveCi">Save private check-in</button>
+        ${hasCheckIn ? button('clearCi', '', 'Clear check-in', 'button--quiet') : ''}</div>
+      <details class="wb-history"><summary>Check-in history this week</summary>
+        <div class="wb-table-wrap"><table><caption class="wb-sr">Private check-ins by day</caption>
+          <thead><tr><th scope="col">Day</th><th scope="col">Sleep</th><th scope="col">Energy</th><th scope="col">Stress</th></tr></thead>
+          <tbody>${history}</tbody></table></div></details></section>`;
+  }
+
   function wellbeing() {
-    const week = Care.weekSummary(state, state.role).map(row =>
-      panel(`<h3>${Care.scenarios[row.id].weekday}</h3><p>${row.confirmed} min confirmed care · ${row.open} open · ${row.rest} min rest</p>
-        ${actions(button('day', row.id, 'Open ' + Care.scenarios[row.id].weekday))}`)).join('');
-    const quick = Care.durations.map(duration => {
-      const slot = Care.restOptions(day(), duration)[0];
-      return slot ? button('quickRest', String(duration), duration + ' min (' + timeRange(slot) + ')') : '';
-    });
-    const checkIns = Object.values(state.scenariosById).map(item => panel(`<h3>${esc(item.date)}</h3><p>${esc(
-      Object.entries(item.ci).map(([key, value]) => key + ': ' + value).join(' · ') || 'No check-in'
-    )}</p>`)).join('');
-    return `<h2>This week</h2>${week}<h2>Selected day</h2>${restCard()}
-      <section class="editor-anchor">${actions(...quick, button('rest', '', 'Custom time break'), day().rest ? button('removeRest', '', 'Remove break') : '')}</section>
-      <a class="button no-print" href="${requestsHash}">Ask for help</a><section class="stack no-print">
-      <h2>Private check-in history</h2>${checkIns}<div class="editor-anchor">${actions(button('ci', '', 'Edit check-in'), button('clearCi', '', 'Clear check-in'))}</div></section>`;
+    const rows = Care.weekSummary(state, state.role);
+    const today = rows.find(row => row.id === day().id) || { confirmed: 0, open: 0, rest: 0 };
+    const total = key => rows.reduce((sum, row) => sum + row[key], 0);
+    return `<section aria-label="Week summary"><dl class="wb-metrics">
+        <div class="wb-metric"><dt>Confirmed care</dt><dd>${minutesText(total('confirmed'))}</dd><dd class="meta">This week</dd></div>
+        <div class="wb-metric"><dt>Open tasks</dt><dd>${total('open')}</dd><dd class="meta">This week</dd></div>
+        <div class="wb-metric"><dt>Planned rest</dt><dd>${minutesText(total('rest'))}</dd><dd class="meta">This week</dd></div></dl></section>
+      <section class="panel wb-card" aria-labelledby="wb-week-title"><h2 id="wb-week-title">This week</h2>
+        <div class="wb-days" role="group" aria-label="Choose a day">${wellbeingDays(rows)}</div>
+        ${wellbeingDayDetail(today)}</section>
+      <div class="wb-grid">${wellbeingBreak()}${wellbeingCheckIn()}</div>
+      <aside class="wb-support no-print" aria-labelledby="wb-support-title">
+        <div><h2 id="wb-support-title">You don’t have to do everything alone.</h2>
+          <p>Need someone to share your responsibilities?</p></div>
+        <a class="button button--primary" href="${requestsHash}">Ask for help</a></aside>`;
+  }
+
+  function saveCheckIn() {
+    if (!requireSession()) return;
+    if (!Care.canAct(state, 'ci')) return say('This action is no longer available in your current role.');
+    const fields = {};
+    for (const name of Object.keys(checkInChoices)) {
+      fields[name] = page.querySelector(`input[name="ci-${name}"]:checked`)?.value || '';
+    }
+    try {
+      save(draft => Care.apply(draft, { action: 'ci', id: '', actor: state.role, dayId: day().id }, fields));
+      render();
+      page.querySelector('[data-a="saveCi"]')?.focus();
+      say('Private check-in saved.');
+    } catch (error) {
+      say(error.message);
+    }
   }
 
   const viewRenderers = { dash: dashboard, family, calendar, services: findCare, handover, wellbeing };
@@ -516,7 +645,10 @@
       const view = pageFor(state.view);
       const heading = view === 'dash' ? (rolesHome[state.role] || 'Today’s Care Plan') : Care.menus.find(menu => menu.id === view).label;
       const context = scenario.date + ' · ' + (planner() ? scenario.title : scenario.weekday);
-      page.innerHTML = `<header class="page-head"><p class="eyebrow">${esc(context)}</p><h1 tabindex="-1">${heading}</h1></header>
+      const head = view === 'wellbeing'
+        ? `<header class="page-head"><h1 tabindex="-1">${heading}</h1><p>Take care of yourself, too.</p></header>`
+        : `<header class="page-head"><p class="eyebrow">${esc(context)}</p><h1 tabindex="-1">${heading}</h1></header>`;
+      page.innerHTML = `${head}
         <div class="stack">${viewRenderers[view]()}</div>`;
     }
     if (focus) focusView();
@@ -930,16 +1062,30 @@
         }
         return;
       case 'day':
-        if (organizer() && state.view === 'wellbeing') chooseDay(id);
+        if (organizer() && state.view === 'wellbeing') {
+          chooseDay(id);
+          page.querySelector('.wb-day[aria-pressed="true"]')?.focus();
+        }
         return;
       case 'quickRest':
         if (organizer() && state.view === 'wellbeing') quickRest(id);
+        return;
+      case 'confirmBreak':
+        if (organizer() && state.view === 'wellbeing' && breakProposal()) quickRest(String(breakDuration));
+        return;
+      case 'saveCi':
+        if (organizer() && state.view === 'wellbeing') saveCheckIn();
         return;
       default:
         openForm(trigger);
     }
   });
   page.addEventListener('submit', submitForm);
+  page.addEventListener('change', event => {
+    if (event.target.name !== 'break-duration') return;
+    breakDuration = Number(event.target.value);
+    updateBreakProposal();
+  });
   page.addEventListener('change', event => {
     if (event.target.id === 'calendar-request-task') {
       const start = page.querySelector('#calendar-request-start');
@@ -988,6 +1134,18 @@
     passwordToggle.textContent = showing ? 'Hide' : 'Show';
     passwordToggle.setAttribute('aria-pressed', String(showing));
   });
+  const navToggle = document.querySelector('#nav-toggle');
+  const rail = document.querySelector('.rail');
+  navToggle.addEventListener('click', () => {
+    const open = rail.classList.toggle('nav-open');
+    navToggle.setAttribute('aria-expanded', String(open));
+  });
+  nav.addEventListener('click', event => {
+    if (!event.target.closest('.nav-link')) return;
+    rail.classList.remove('nav-open');
+    navToggle.setAttribute('aria-expanded', 'false');
+  });
+
   document.querySelector('#logout').addEventListener('click', () => {
     try {
       Auth.logout(sessionStore());
