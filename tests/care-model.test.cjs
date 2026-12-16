@@ -63,6 +63,57 @@ test('a ride reply covers transport only and only the addressed driver can reply
   assert.deepEqual(Care.reportsFor(day(state), 'noi', 'tue-t1'), []);
 });
 
+test('Family Member helper eligibility follows the task type and sender', () => {
+  const state = Care.fresh();
+  const tuesday = day(state);
+  const [ride, , supervision] = tuesday.tasks;
+  const candidates = (task, options) => Care.eligibleHelpers(tuesday, task, options).map(helper => helper.actor);
+  assert.deepEqual(candidates(ride, { actor: 'MM' }), ['noi', 'driver', 'family']);
+  assert.deepEqual(candidates({ ...ride, type: 'professional' }, { actor: 'MM' }), ['provider']);
+  assert.deepEqual(candidates(supervision, { actor: 'MM', service: 'Home care & nursing' }), ['noi', 'provider']);
+  assert.throws(() => act(state, 'ask', ride.id, { helper: 'family' }), /suitability/i);
+
+  state.role = 'family';
+  assert.deepEqual(candidates(ride, { actor: 'family' }), ['noi', 'driver']);
+  assert.throws(() => act(state, 'ask', ride.id, { helper: 'family', fit: true }), /yourself/i);
+  assert.deepEqual(tuesday.requests, []);
+
+  state.role = 'MM';
+  act(state, 'ask', ride.id, { helper: 'family', fit: true });
+  const request = tuesday.requests[0];
+  assert.throws(() => act(state, 'accept', request.id), /access/i);
+  state.role = 'driver';
+  assert.throws(() => act(state, 'decline', request.id), /access/i);
+  assert.equal(request.status, 'pending');
+  assert.equal(Care.needsCoverage(tuesday, ride), true);
+});
+
+test('Family Member helper availability is added to older saved days and existing records are preserved', () => {
+  const saved = Care.fresh();
+  act(saved, 'ask', 'tue-t1', { helper: 'driver', fit: true });
+  for (const record of Object.values(saved.scenariosById)) delete record.helpers.family;
+  const wednesday = saved.scenariosById.wed;
+  wednesday.helpers.family = {
+    name: 'Family Member', types: ['transport', 'accompaniment', 'supervision'],
+    start: wednesday.date + 'T12:00:00+07:00', end: wednesday.date + 'T16:00:00+07:00'
+  };
+  saved.activeScenarioId = 'thu';
+
+  const restored = Care.restore(saved);
+  assert.equal(restored.activeScenarioId, 'thu');
+  for (const record of Object.values(restored.scenariosById)) {
+    const { family, ...otherHelpers } = record.helpers;
+    const { family: savedFamily, ...savedHelpers } = saved.scenariosById[record.id].helpers;
+    assert.deepEqual(otherHelpers, savedHelpers);
+    assert.deepEqual(record.requests, saved.scenariosById[record.id].requests);
+    assert.deepEqual(family, savedFamily || {
+      name: 'Family Member', types: ['transport', 'accompaniment', 'supervision'],
+      start: record.date + 'T09:00:00+07:00', end: record.date + 'T17:00:00+07:00'
+    });
+  }
+  assert.equal(Object.hasOwn(saved.scenariosById.tue.helpers, 'family'), false);
+});
+
 test('provider suitability is explicit and stale replies cannot restore coverage', () => {
   const state = Care.fresh();
   act(state, 'ask', 'tue-t3', { helper: 'provider', instructions: 'Supervise at home' });
@@ -93,6 +144,7 @@ function legacyState() {
     record.helpers.p1 = { ...availability, name: 'Sample Provider 1' };
     record.helpers.p2 = { ...availability, name: 'Sample Provider 2' };
     delete record.helpers.provider;
+    delete record.helpers.family;
     record.profiles = { Grandma: 'Legacy private note' };
   }
   const friday = state.scenariosById.fri;
@@ -107,7 +159,7 @@ test('migrating older providers preserves the valid Friday plan and legacy notes
   assert.equal(restored.role, 'provider');
   assert.equal(restored.scenariosById.fri.reports[0].note, 'Earlier handover');
   const fri = restored.scenariosById.fri;
-  assert.deepEqual(Object.keys(fri.helpers).sort(), ['driver', 'noi', 'provider']);
+  assert.deepEqual(Object.keys(fri.helpers).sort(), ['driver', 'family', 'noi', 'provider']);
   assert.equal(Care.needsCoverage(fri, fri.tasks[0]), false);
   assert.equal(Care.reportsFor(fri, 'provider', fri.tasks[0].id)[0].note, 'Earlier handover');
   assert.equal(Care.profilesFor(fri, 'MM')[0].notes, 'Legacy private note');
@@ -172,14 +224,18 @@ test('a request for family or transport help needs a planner fit review before s
   assert.deepEqual(day(state).requests, []);
 });
 
-test('a simulated inquiry keeps its Find Care category when retried from Care Circle', () => {
+test('a simulated inquiry keeps its Find Care category and helper scope on retry', () => {
   const state = Care.fresh();
+  assert.throws(() => act(state, 'service', 'Home care & nursing', {
+    task: 'tue-t3', helper: 'family', fit: true
+  }), /simulated service inquiry/i);
   act(state, 'service', 'Home care & nursing', { task: 'tue-t3', helper: 'provider' });
   const first = day(state).requests[0];
   assert.equal(first.service, 'Home care & nursing');
   state.role = 'provider';
   act(state, 'decline', first.id);
   state.role = 'MM';
+  assert.throws(() => act(state, 'retry', first.id, { helper: 'family', fit: true }), /simulated service inquiry/i);
   act(state, 'retry', first.id, { helper: 'provider' });
   assert.equal(day(state).requests[1].service, 'Home care & nursing');
 });

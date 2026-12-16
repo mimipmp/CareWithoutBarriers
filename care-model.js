@@ -81,7 +81,8 @@
         provider: {
           name: 'Sample Provider', types: ['supervision', 'professional'],
           start: at(dayId === 'tue' ? '10:30' : '08:00'), end: at(dayId === 'tue' ? '12:00' : '20:00')
-        }
+        },
+        family: { name: roleName('family'), types: taskTypes.slice(0, 3), start: at('09:00'), end: at('17:00') }
       }
     };
     function task(recipient, type, start, end, bundle = '') {
@@ -268,7 +269,9 @@
       if (!readableDay(day, saved.version)) {
         throw new Error('Saved demo data is unreadable.');
       }
-      const record = { ...state.scenariosById[scenario.id], ...copy(day), id: scenario.id, date: scenario.date };
+      const defaults = state.scenariosById[scenario.id];
+      const record = { ...defaults, ...copy(day), id: scenario.id, date: scenario.date };
+      if (!Object.hasOwn(record.helpers, 'family')) record.helpers.family = defaults.helpers.family;
       state.scenariosById[scenario.id] = saved.version === 2 ? migrateDay(record) : record;
     }
     state.activeScenarioId = Object.hasOwn(scenarios, saved.activeScenarioId) ? saved.activeScenarioId : 'tue';
@@ -324,11 +327,19 @@
     return day.tasks.filter(task => !task.cancelled && task.progress !== 'Completed' && types.includes(task.type));
   }
 
-  function eligibleHelpers(day, task) {
+  function helperRequestIssue(day, task, helper, { actor, service }) {
+    if (helper === actor) return 'Choose someone other than yourself.';
+    if (helper === 'family' && service) return 'Choose a different helper for this simulated service inquiry.';
+    const types = day.helpers[helper]?.types;
+    if (!Array.isArray(types) || !types.includes(task.type)) return 'This person cannot cover this type of task.';
+    return '';
+  }
+
+  function eligibleHelpers(day, task, options = {}) {
     if (!task) return [];
-    return Object.entries(day.helpers).filter(([, helper]) => helper.types.includes(task.type)).map(([actor, helper]) => ({
-      actor, name: helper.name, available: fitsWindow(day, task, actor)
-    }));
+    return Object.entries(day.helpers)
+      .filter(([helper]) => !helperRequestIssue(day, task, helper, options))
+      .map(([actor, helper]) => ({ actor, name: helper.name, available: fitsWindow(day, task, actor) }));
   }
 
   function weekSummary(state, actor) {
@@ -458,8 +469,8 @@
 
   function sendRequest(day, actor, task, fields, previous, at, service = previous?.service) {
     const helper = required(fields, 'helper', 'Choose a helper or sample provider.');
-    const details = day.helpers[helper];
-    if (!details?.types.includes(task.type)) throw new FieldError('helper', 'This person cannot cover this type of task.');
+    const issue = helperRequestIssue(day, task, helper, { actor, service });
+    if (issue) throw new FieldError('helper', issue);
     if (task.hold || task.cancelled || task.progress === 'Completed') throw new Error('This task is no longer open for requests.');
     if (day.requests.some(request => request.task === task.id && request.helper === helper && activeRequest(request))) {
       throw new FieldError('helper', 'There is already an active arrangement with this person.');

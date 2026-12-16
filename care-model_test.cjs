@@ -93,6 +93,7 @@ function legacyState() {
     record.helpers.p1 = { ...availability, name: 'Sample Provider 1' };
     record.helpers.p2 = { ...availability, name: 'Sample Provider 2' };
     delete record.helpers.provider;
+    delete record.helpers.family;
     record.profiles = { Grandma: 'Legacy private note' };
   }
   const friday = state.scenariosById.fri;
@@ -107,7 +108,7 @@ test('migrating older providers preserves the valid Friday plan and legacy notes
   assert.equal(restored.role, 'provider');
   assert.equal(restored.scenariosById.fri.reports[0].note, 'Earlier handover');
   const fri = restored.scenariosById.fri;
-  assert.deepEqual(Object.keys(fri.helpers).sort(), ['driver', 'noi', 'provider']);
+  assert.deepEqual(Object.keys(fri.helpers).sort(), ['driver', 'family', 'noi', 'provider']);
   assert.equal(Care.needsCoverage(fri, fri.tasks[0]), false);
   assert.equal(Care.reportsFor(fri, 'provider', fri.tasks[0].id)[0].note, 'Earlier handover');
   assert.equal(Care.profilesFor(fri, 'MM')[0].notes, 'Legacy private note');

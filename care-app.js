@@ -366,6 +366,7 @@
     const current = task && !task.cancelled && task.version === request.version && task.type === request.type;
     const share = planner() || (current && requestIsOpen(request) && !request.needsReview) ? request.share : null;
     const recipient = share?.recipient || (planner() && current ? task.recipient : '');
+    const assignee = request.helper === state.role ? 'For you' : Care.roleName(request.helper);
     const needsFit = request.status === 'pending' && request.helper !== 'provider' && request.review !== 'Confirmed';
     const coverageReview = request.status === 'accepted' && task?.progress !== 'Completed' &&
       !Care.coverage(day(), task).includes(request);
@@ -386,7 +387,7 @@
       ? chip('Requires review') : chip(request.review || 'Requires review',
         request.review === 'Confirmed' ? 'Suitability confirmed' : 'Suitability requires review');
     const audit = requestAudit(request);
-    return panel(`<h3>${recipient ? esc(recipient) + ' · ' : ''}${esc(request.type)}${planner() ? ' · ' + esc(Care.roleName(request.helper)) : ''}</h3>
+    return panel(`<h3>${recipient ? esc(recipient) + ' · ' : ''}${esc(request.type)}${planner() ? ' · ' + esc(assignee) : ''}</h3>
       <p>${esc(request.start.slice(0, 10))} · ${timeRange(request)} Thailand time${share?.location ? ' · ' + esc(share.location) : ''}</p>
       ${request.service ? '<p class="meta">Simulated inquiry · ' + esc(request.service) + '</p>' : ''}
       ${share?.instructions ? '<p><strong>Shared instructions</strong> · ' + esc(share.instructions) + '</p>' : ''}
@@ -399,19 +400,18 @@
   }
 
   function requestTools() {
-    if (!planner()) {
-      const availability = day().helpers[state.role];
-      return availability ? panel(`<h3>My availability</h3><p>${timeRange(availability)} Thailand time</p>
-        ${actions(allowedButton('availability', '', 'Update my availability'))}`) : '';
-    }
+    const availability = day().helpers[state.role];
+    const availabilityPanel = availability ? panel(`<h3>My availability</h3><p>${timeRange(availability)} Thailand time</p>
+      ${actions(allowedButton('availability', '', 'Update my availability'))}`) : '';
+    if (!planner()) return availabilityPanel;
     const tasks = currentTasks().filter(task => Care.needsCoverage(day(), task) && Care.canAct(state, 'ask', task.id));
-    if (!tasks.length) return '';
+    if (!tasks.length) return availabilityPanel;
     return `<article class="panel no-print"><h3>Request help</h3><div class="request-picker">
       <div class="field"><label for="calendar-request-task">Choose a care task</label>
       <select id="calendar-request-task">${option('', 'Select a task')}${tasks.map(task =>
         option(task.id, task.recipient + ' · ' + task.type + ' · ' + timeRange(task))).join('')}</select></div>
       <button type="button" class="button" data-a="ask" id="calendar-request-start" disabled>Review and request help</button>
-      </div></article>`;
+      </div></article>${availabilityPanel}`;
   }
 
   function calendarRequests(requests) {
@@ -741,8 +741,9 @@
     const task = context.action === 'service' ? taskById(form.elements.task.value) : Care.actionTask(day(), context.action, context.id);
     const helper = form.elements.helper;
     if (change !== 'helper') {
-      const compatible = Care.eligibleHelpers(day(), task);
       const previous = context.action === 'retry' ? requestById(context.id) : null;
+      const service = context.action === 'service' ? context.id : previous?.service;
+      const compatible = Care.eligibleHelpers(day(), task, { actor: context.actor, service });
       const preferred = change === 'open' && compatible.some(item => item.actor === previous?.helper) ? previous.helper : '';
       helper.innerHTML = option('', 'Choose a helper', preferred) + compatible.map(person =>
         option(person.actor, person.name + (person.available ? '' : ' · outside stated availability'), preferred)).join('');

@@ -190,6 +190,87 @@ test('Family Member plans help and Aunt Noi can update availability and decline 
   });
 });
 
+test('Family Member helper can accept and decline their own Smart Calendar requests', async () => {
+  await inDemo(async page => {
+    await page.goto(url);
+    await signIn(page, 'MM');
+    await link(page, 'Find a Caregiver').click();
+    await expectRequests(page);
+    await sendFromCalendar(page, 'tue-t1', { label: 'Family Member' }, 'Meet at the clinic entrance.');
+    await sendFromCalendar(page, 'tue-t3', 'family', 'Meet Grandpa at home.');
+    const rideForPlanner = card(requests(page), 'Grandma · transport · Family Member');
+    assert.match(await rideForPlanner.innerText(), /Awaiting reply/);
+    assert.equal(await button(rideForPlanner, 'Accept').count(), 0);
+    const schedule = page.locator('#calendar-schedule');
+    assert.match(await card(schedule, 'Grandma · transport').innerText(), /Needs coverage/);
+
+    await signIn(page, 'family');
+    await link(page, 'Find a Caregiver').click();
+    await expectRequests(page);
+    const availability = card(requests(page), 'My availability');
+    assert.match(await availability.innerText(), /09:00–17:00 Thailand time/);
+    await button(availability, 'Update my availability').click();
+    await editor(page).getByLabel('End time', { exact: true }).fill('16:30');
+    await button(editor(page), 'Save').click();
+    await editor(page).waitFor({ state: 'detached' });
+
+    await page.getByLabel('Choose a care task', { exact: true }).selectOption('tue-t1');
+    await button(requests(page), 'Review and request help').click();
+    const selfChoices = editor(page).getByLabel('Helper or sample provider', { exact: true });
+    assert.deepEqual(await selfChoices.getByRole('option').allTextContents(), ['Choose a helper', 'Aunt Noi', 'Driver']);
+    await button(editor(page), 'Cancel').click();
+
+    const myRide = card(requests(page), 'Grandma · transport · For you');
+    assert.match(await myRide.innerText(), /Meet at the clinic entrance/);
+    await button(myRide, 'Accept').click();
+    await button(editor(page), 'Accept request').click();
+    await editor(page).waitFor({ state: 'detached' });
+    assert.match(await myRide.innerText(), /Accepted/);
+    assert.match(await card(schedule, 'Grandma · transport').innerText(), /Coverage confirmed: Family Member/);
+    assert.match(await card(schedule, 'Grandma · accompaniment').innerText(), /Needs coverage/);
+
+    const supervision = card(requests(page), 'Grandpa · supervision · For you');
+    await button(supervision, 'Accept').click();
+    await button(editor(page), 'Accept request').click();
+    assert.match(await editor(page).getByRole('alert').innerText(), /overlapping assignment/);
+    assert.match(await supervision.innerText(), /Awaiting reply/);
+    await button(editor(page), 'Cancel').click();
+    await button(supervision, 'Decline').click();
+    await editor(page).getByLabel('Reason (optional)', { exact: true }).fill('I’m covering the clinic ride.');
+    await button(editor(page), 'Decline request').click();
+    await editor(page).waitFor({ state: 'detached' });
+
+    await page.reload();
+    await expectRequests(page);
+    assert.match(await availability.innerText(), /09:00–16:30 Thailand time/);
+    assert.match(await myRide.innerText(), /Accepted/);
+    assert.match(await card(schedule, 'Grandpa · supervision').innerText(), /Needs coverage/);
+    const history = requests(page).locator('.request-history');
+    await history.locator('summary').click();
+    assert.match(await card(history, 'Grandpa · supervision · For you').innerText(), /Declined.*covering the clinic ride/s);
+    const saved = (await records(page)).scenariosById;
+    assert.deepEqual(saved.tue.requests.map(request => [request.status, request.responder]),
+      [['accepted', 'family'], ['declined', 'family']]);
+    assert.equal(saved.tue.tasks[0].progress, 'Not started');
+    assert.equal(saved.wed.helpers.family.end, '2050-11-23T17:00:00+07:00');
+
+    await signIn(page, 'MM');
+    await link(page, 'Find a Caregiver').click();
+    await expectRequests(page);
+    await requests(page).locator('summary').click();
+    await button(card(requests(page).locator('.request-history'), 'Grandpa · supervision · Family Member'), 'Retry').click();
+    const retryForm = editor(page);
+    assert.equal(await retryForm.getByLabel('Helper or sample provider', { exact: true }).inputValue(), 'family');
+    await retryForm.getByLabel('I reviewed the helper’s suitability for this task', { exact: true }).check();
+    await button(retryForm, 'Send request').click();
+    await retryForm.waitFor({ state: 'detached' });
+    const retry = (await records(page)).scenariosById.tue.requests.at(-1);
+    assert.equal(retry.helper, 'family');
+    assert.equal(retry.retry, saved.tue.requests[1].id);
+    assert.equal(retry.status, 'pending');
+  });
+});
+
 test('Find Care opens pending sample inquiries in Calendar and Sample Provider confirms suitability there', async () => {
   await inDemo(async page => {
     await page.goto(url);
@@ -197,6 +278,7 @@ test('Find Care opens pending sample inquiries in Calendar and Sample Provider c
     await navigate(page, 'Find Care');
     await button(card(page, 'Sample home support'), 'Choose task for inquiry').click();
     await editor(page).getByLabel('Care task', { exact: true }).selectOption('tue-t3');
+    assert.equal(await editor(page).getByRole('option', { name: /^Family Member/ }).count(), 0);
     await editor(page).getByLabel('Helper or sample provider', { exact: true }).selectOption('provider');
     await button(editor(page), 'Send request').click();
     await editor(page).waitFor({ state: 'detached' });

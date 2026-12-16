@@ -31,7 +31,9 @@ node --test tests/auth.test.cjs tests/auth-flow.test.cjs tests/care-model.test.c
 
 ## Requests in Smart Calendar
 
-Sign in, choose a **Demo day**, then use **Smart Calendar → Go to Requests**. Chiikawa and Family Member can review suitability, send requests for care tasks, and cancel or retry arrangements. Aunt Noi, Driver, and Sample Provider can update their own availability and reply to requests addressed to them. A confirmed arrangement appears in the helper's schedule for that day. Record what happened in **Handover**.
+Sign in, choose a **Demo day**, then use **Smart Calendar → Go to Requests**. Chiikawa and Family Member can review suitability, send requests for care tasks, and cancel or retry arrangements. Chiikawa can request Family Member for transport, accompaniment, or non-clinical supervision.
+
+Family Member can reply to requests marked **For you** and edit their times under **My availability**. Aunt Noi, Driver, and Sample Provider can also update their own availability and reply to requests addressed to them. A confirmed arrangement appears in the helper's schedule for that day. Record what happened in **Handover**.
 
 The planner and helper shortcuts on Family Dashboard, **Ask for help** in My Wellbeing, and **Manage inquiries in Smart Calendar** in Find Care open the same Requests section. Existing `#circle` links open `#calendar/requests` after sign-in.
 
